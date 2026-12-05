@@ -74,7 +74,8 @@ const timeOf = (iso) => {
 // Router
 // ---------------------------------------------------------------------------
 const routes = [
-  [/^\/$/, landing],
+    [/^\/$/, async () => (await fetch('/landing.html')).text()],
+
   [/^\/signup$/, signupScreen],
   [/^\/login$/, loginScreen],
   [/^\/verified$/, verifiedScreen],
