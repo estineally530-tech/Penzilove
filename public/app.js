@@ -414,7 +414,7 @@ async function chatScreen(matchId) {
       <span><strong>Stay safe:</strong> Never send money. Meet in public. Tell a friend.</span>
     </div>
 
-    ${data.nudge ? `<div class="safety-banner" style="background:#fdecef;border-color:#f9d3da;color:#8c1230">
+    ${data.nudge ? `<div class="safety-banner" style="background:#fff7e6;border-color:#ffe9b8;color:#6b4e12">
       <span>💛</span><span><strong>You're vibing!</strong> Remember, meet in public first.</span>
     </div>` : ''}
 
@@ -426,9 +426,6 @@ async function chatScreen(matchId) {
       <button type="button" class="icon-btn" data-action="send-voice" title="Voice note">🎤</button>
       <button class="send-btn" type="submit" aria-label="Send">➤</button>
     </form>
-  </div>
-
-  <div id="chat-sheet" class="toast" style="bottom:auto;top:50%;transform:translate(-50%,-50%);padding:0;background:transparent;pointer-events:auto;display:none">
   </div>`;
 }
 
@@ -567,6 +564,7 @@ async function verificationScreen() {
   </div>
   ${nav('/profile')}`;
 }
+
 function payCard(payment, id, name, amount, period, note) {
   return `
     <div class="card">
@@ -832,6 +830,15 @@ function afterRender(path, params) {
 }
 
 function wireLanding() {
+  const bar = document.getElementById('promo-bar');
+  if (bar) {
+    const now = new Date();
+    let target = new Date(now.getFullYear(), 11, 20);
+    if (target < now) target = new Date(now.getFullYear() + 1, 11, 20);
+    const days = Math.max(0, Math.ceil((target - now) / 86400000));
+    bar.innerHTML = `<span class="spark">✦</span> <strong>FREE until 20th Dec</strong> <span>—</span> <span class="pill-white">${days} days left</span>`;
+  }
+
   app.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-scroll]');
     if (!btn) return;
