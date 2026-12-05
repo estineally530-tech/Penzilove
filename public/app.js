@@ -198,8 +198,8 @@ async function signupScreen() {
         <label for="looking_for">What are you looking for?</label>
         <select id="looking_for" name="looking_for" required>
           <option value="">Select</option>
-          <option value="Serious">Serious</option>
-          <option value="Friendship">Friendship</option>
+          <option value="vibes">vibes</option>
+          <option value="casual">casual</option>
           <option value="Marriage">Marriage</option>
         </select>
       </div>
