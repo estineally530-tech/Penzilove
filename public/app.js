@@ -633,6 +633,14 @@ const week = plans.find((p) => p.id === 'premium_week');
     </div>
 
     <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div>
+          <div class="price-row"><span class="price">KES ${day.amount}</span><small>/ day</small></div>
+          <small>Try it for a day</small>
+        </div>
+        <button class="btn btn-sm" data-plan="premium_day">Choose</button>
+      </div>
+      <div class="divider" style="margin:12px 0"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <div>
           <div class="price-row"><span class="price">KES ${week.amount}</span><small>/ week</small></div>
@@ -640,6 +648,7 @@ const week = plans.find((p) => p.id === 'premium_week');
         </div>
         <button class="btn btn-sm" data-plan="premium_week">Choose</button>
       </div>
+
       <div class="divider" style="margin:12px 0"></div>
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div>
