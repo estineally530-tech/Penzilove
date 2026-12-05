@@ -364,7 +364,8 @@ async function discoverScreen() {
       <p class="headline-gold">See who is really there — <em>unblur every profile.</em></p>
       <a class="btn btn-gold" href="#/premium">Unblur all profiles</a>
     </div>` : ''}
-    ${cards}
+        <div class="profile-grid">${cards}</div>
+
   </div>
   ${nav('/discover')}`;
 }
