@@ -618,3 +618,34 @@ h1, h2, h3 { font-family: var(--font); font-weight: 800; letter-spacing: -.035em
 .site-footer p { color: #8a8a95; }
 .footer-links button { color: #b9b9c2; }
 .footer-links button:hover { color: #fff; }
+/* ============================================================
+   RESPONSIVE — full desktop width, still good on phones
+   ============================================================ */
+.app { max-width: 100%; }
+
+@media (min-width: 900px) {
+  .app { max-width: 1120px; }
+  .screen { padding: 28px 36px 8px; }
+  .screen > .card { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .screen > form.card { max-width: 640px; margin-left: auto; margin-right: auto; }
+  .nav { max-width: 1120px; }
+  .topbar { padding: 16px 36px; }
+  .chat-wrap {
+    max-width: 820px; margin: 0 auto;
+    border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  }
+}
+
+/* Discover — grid on wider screens */
+.profile-grid { display: grid; gap: 18px; }
+@media (min-width: 760px) { .profile-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .profile-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* Likes — more columns */
+@media (min-width: 760px) { .likes-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1100px) { .likes-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Matches list */
+@media (min-width: 900px) {
+  .screen > a.card { max-width: 760px; margin-left: auto; margin-right: auto; }
+}
