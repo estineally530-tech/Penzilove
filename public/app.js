@@ -94,6 +94,7 @@ const routes = [
   [/^\/premium$/, premiumScreen],
   [/^\/boost$/, boostScreen],
   [/^\/profile$/, profileScreen],
+  [/^\/onboarding$/, onboardingScreen],
   [/^\/privacy$/, privacyScreen],
   [/^\/terms$/, termsScreen],
 ];
@@ -109,7 +110,7 @@ async function render() {
     } catch { state.user = null; }
   }
 
-  const protectedPaths = ['/discover', '/likes', '/matches', '/coach', '/profile', '/verify', '/premium', '/boost'];
+  const protectedPaths = ['/discover', '/likes', '/matches', '/coach', '/profile', '/verify', '/premium', '/boost', '/onboarding'];
   const needsAuth = protectedPaths.some((p) => path === p || path.startsWith(p + '/'));
   if (needsAuth && !state.user) return go('/login');
 
@@ -198,9 +199,9 @@ async function signupScreen() {
         <label for="looking_for">What are you looking for?</label>
         <select id="looking_for" name="looking_for" required>
           <option value="">Select</option>
-          <option value="vibes">vibes</option>
-          <option value="casual">casual</option>
           <option value="Marriage">Marriage</option>
+          <option value="Vibes">Vibes</option>
+          <option value="Friendship">Friendship</option>
         </select>
       </div>
 
@@ -213,13 +214,22 @@ async function signupScreen() {
       </div>
 
       <div class="field">
-        <label>Photos (up to 3)</label>
+        <label>Live selfie — this earns your blue tick</label>
+        <label class="upload">🤳 Take a selfie now
+          <input type="file" name="selfie" accept="image/*" capture="user" required />
+        </label>
+        <div class="hint">No gallery uploads. This is how we keep scammers out.</div>
+      </div>
+
+      <div class="field">
+        <label>Photos (up to 3) — your face must be visible</label>
         <div class="grid-2">
           <label class="upload">Photo 1<input type="file" name="photo1" accept="image/*" /></label>
           <label class="upload">Photo 2<input type="file" name="photo2" accept="image/*" /></label>
         </div>
         <div style="height:10px"></div>
         <label class="upload">Photo 3<input type="file" name="photo3" accept="image/*" /></label>
+        <div class="hint">No group photos, no sunglasses, no filters. Your face, clearly.</div>
       </div>
 
       <div class="divider"></div>
@@ -273,6 +283,7 @@ async function verifiedScreen() {
     </div>
   </div>`;
 }
+
 async function discoverScreen() {
   const { profiles, premium } = await api('/api/discover');
 
@@ -402,6 +413,10 @@ async function chatScreen(matchId) {
       <span>🛡️</span>
       <span><strong>Stay safe:</strong> Never send money. Meet in public. Tell a friend.</span>
     </div>
+
+    ${data.nudge ? `<div class="safety-banner" style="background:#fdecef;border-color:#f9d3da;color:#8c1230">
+      <span>💛</span><span><strong>You're vibing!</strong> Remember, meet in public first.</span>
+    </div>` : ''}
 
     <div class="messages" id="messages">${bubbles || '<div class="empty"><p>Say hello 👋</p></div>'}</div>
 
@@ -552,7 +567,6 @@ async function verificationScreen() {
   </div>
   ${nav('/profile')}`;
 }
-
 function payCard(payment, id, name, amount, period, note) {
   return `
     <div class="card">
@@ -639,6 +653,17 @@ async function profileScreen() {
       <div style="height:12px"></div>
       ${u.is_premium ? '<span class="pill pill-gold">Premium</span>' : '<span class="pill pill-rose">Free plan</span>'}
       ${verified ? '<span class="pill pill-green">Verified</span>' : ''}
+      ${u.blue_tick ? '<span class="pill pill-rose">Blue tick</span>' : ''}
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+        <strong style="font-size:.95rem">Profile ${u.profile_completion}% complete</strong>
+        ${u.profile_completion < 100 ? '<span style="font-size:.82rem;color:var(--ink-faint)">Finish it to get more matches</span>' : '<span style="font-size:.82rem;color:var(--green)">All done</span>'}
+      </div>
+      <div style="height:8px;border-radius:999px;background:#f0e4e7;overflow:hidden">
+        <div style="height:100%;width:${u.profile_completion}%;background:var(--red);border-radius:999px"></div>
+      </div>
     </div>
 
     ${!u.email_verified ? `<div class="card card-gold">
@@ -745,8 +770,55 @@ async function termsScreen() {
   `);
 }
 
+async function onboardingScreen() {
+  const data = await api('/api/onboarding');
+  const av = data.coach === 'Mia' ? 'M' : 'K';
+
+  const bubbles = data.transcript.map((m) => m.from === 'bot'
+    ? `<div class="chat-bubble"><span class="chat-avatar">${av}</span><div><small>${esc(data.coach.toUpperCase())} · COACH</small><p>${esc(m.text)}</p></div></div>`
+    : `<div class="chat-bubble right"><span class="chat-avatar dark">U</span><div><small>YOU</small><p>${esc(m.text)}</p></div></div>`
+  ).join('');
+
+  return `
+  ${topbar('Coach ' + data.coach)}
+  <div class="screen">
+    <div class="card" style="padding:22px">
+      <div class="chat-stack">${bubbles}</div>
+      ${data.completed ? `
+        <div class="chat-bubble" style="margin-top:12px"><span class="chat-avatar">${av}</span><div><small>${esc(data.coach.toUpperCase())} · COACH</small><p>Sawasawa, ndio hawa sasa 👇</p></div></div>
+        <div style="height:16px"></div>
+        <a class="btn-pill full" href="#/discover">See my matches</a>` : ''}
+    </div>
+    ${!data.completed ? `
+    <form id="onboard-form" class="card" style="margin-top:14px">
+      <div class="field" style="margin-bottom:10px">
+        <input name="answer" placeholder="Type your answer…" autocomplete="off" required />
+      </div>
+      <button class="btn" type="submit">Send</button>
+    </form>` : ''}
+  </div>
+  ${nav('/coach')}`;
+}
+
+function wireOnboarding() {
+  const form = document.getElementById('onboard-form');
+  if (!form) return;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = form.querySelector('[name=answer]');
+    const answer = input.value.trim();
+    if (!answer) return;
+    input.value = '';
+    try {
+      await api('/api/onboarding', { method: 'POST', body: JSON.stringify({ answer }) });
+      render();
+    } catch (err) { toast(err.message); }
+  });
+}
+
 function afterRender(path, params) {
   if (path === '/') wireLanding();
+  if (path === '/onboarding') wireOnboarding();
   if (path === '/signup') wireSignup();
   if (path === '/login') wireLogin();
   if (path === '/discover') wireDiscover();
@@ -798,7 +870,7 @@ function wireSignup() {
       const res = await api('/api/auth/signup', { method: 'POST', body: fd });
       state.user = res.user;
       toast('Account created — check your email to verify.');
-      go('/discover');
+      go('/onboarding');
     } catch (err) {
       toast(err.message);
       btn.disabled = false;
@@ -837,7 +909,7 @@ function wireDiscover() {
         method: 'POST',
         body: JSON.stringify({ to_user: btn.dataset.id }),
       });
-      btn.textContent = res.matched ? '💛 It\'s a match!' : '💛 Liked';
+      btn.textContent = res.matched ? "💛 It's a match!" : '💛 Liked';
       btn.disabled = true;
       if (res.matched) toast("It's a match — check your Matches tab.");
     } catch (err) { toast(err.message); }
