@@ -104,7 +104,8 @@ async function render() {
     } catch { state.user = null; }
   }
 
-  const needsAuth = !['/', '/signup', '/login', '/verified'].includes(path);
+    const needsAuth = !['/', '/signup', '/login', '/verified', '/privacy', '/terms'].includes(path);
+
   if (needsAuth && !state.user) return go('/login');
 
   for (const [re, fn] of routes) {
@@ -769,6 +770,113 @@ async function profileScreen() {
 }
 
 // ---------------------------------------------------------------------------
+function legalPage(title, updated, body) {
+  return `
+  ${topbar(title)}
+  <div class="screen" style="max-width:760px;margin:0 auto">
+    <div class="card">
+      <p style="font-size:.8rem;color:var(--ink-faint);margin-top:0">Last updated: ${esc(updated)}</p>
+      ${body}
+    </div>
+    <p style="font-size:.78rem;color:var(--ink-faint);text-align:center;padding:0 12px">
+      This is a starting template, not legal advice. Have a Kenyan lawyer review it before you launch.
+    </p>
+  </div>`;
+}
+
+async function privacyScreen() {
+  return legalPage('Privacy Policy', '5 December 2026', `
+    <h3>1. Who we are</h3>
+    <p>PenziLove ("we", "us") operates a dating service for people in Kenya. We are the data controller for the personal data described below.</p>
+
+    <h3>2. What we collect</h3>
+    <ul>
+      <li><strong>Account data</strong> — name, email address, password (stored hashed), age, gender, county.</li>
+      <li><strong>Profile data</strong> — photos, interests, what you are looking for, and anything you write in your bio.</li>
+      <li><strong>Verification data</strong> — a photo of your National ID or passport and a selfie, if you choose to verify.</li>
+      <li><strong>Messages</strong> — the content of conversations with people you match with.</li>
+      <li><strong>Payment data</strong> — the M-Pesa number you pay from, the amount, and the transaction reference. We never see your M-Pesa PIN.</li>
+      <li><strong>Technical data</strong> — IP address, device type, and pages visited.</li>
+    </ul>
+
+    <h3>3. Why we use it</h3>
+    <p>To create and run your account, show you profiles, deliver messages, verify identity, take payments, prevent fraud and abuse, and meet our legal obligations. Where we rely on consent — for example for ID verification — you can withdraw it at any time by contacting us.</p>
+
+    <h3>4. Who we share it with</h3>
+    <ul>
+      <li><strong>Other users</strong> — your name, age, county, photos, interests and bio are visible to other members. Your email is never shown.</li>
+      <li><strong>Instasend</strong> — to process M-Pesa payments.</li>
+      <li><strong>Cloudflare</strong> — our hosting and database provider.</li>
+      <li><strong>Authorities</strong> — where the law requires it.</li>
+    </ul>
+    <p>We do not sell your personal data.</p>
+
+    <h3>5. How long we keep it</h3>
+    <p>Account and profile data while your account is open. Verification documents are deleted within 30 days of the review decision. Messages are deleted when a conversation is removed. Payment records are kept for seven years to meet tax rules.</p>
+
+    <h3>6. Your rights</h3>
+    <p>Under the Kenya Data Protection Act 2019 you can ask to see, correct, or delete your data, object to processing, or ask for a copy. Contact us and we will respond within 30 days. You can also complain to the Office of the Data Protection Commissioner.</p>
+
+    <h3>7. Security</h3>
+    <p>Passwords are hashed with PBKDF2. Sessions use secure, HTTP-only cookies. ID documents are stored privately and are never served to other users.</p>
+
+    <h3>8. Children</h3>
+    <p>PenziLove is for people aged 18 and over. We do not knowingly collect data from anyone under 18.</p>
+
+    <h3>9. Contact</h3>
+    <p>Email <a href="mailto:penzilove58@gmail.com">penzilove58@gmail.com</a> or WhatsApp <a href="https://wa.me/254136218832">0136 218 832</a>.</p>
+  `);
+}
+
+async function termsScreen() {
+  return legalPage('Terms & Conditions', '5 December 2026', `
+    <h3>1. Accepting these terms</h3>
+    <p>By creating an account you agree to these terms. If you do not agree, do not use PenziLove.</p>
+
+    <h3>2. Who can use it</h3>
+    <p>You must be at least 18 years old and legally able to enter into a contract. One account per person.</p>
+
+    <h3>3. Your account</h3>
+    <p>Keep your password private. You are responsible for activity on your account. Give accurate information — impersonating someone else is grounds for immediate removal.</p>
+
+    <h3>4. What you may not do</h3>
+    <ul>
+      <li>Harass, threaten, or abuse other members.</li>
+      <li>Ask anyone for money, or run any kind of financial scam.</li>
+      <li>Post photos of anyone other than yourself.</li>
+      <li>Use the service for prostitution, trafficking, or any illegal purpose.</li>
+      <li>Impersonate another person or create a fake profile.</li>
+      <li>Scrape, copy, or resell any part of the service.</li>
+    </ul>
+    <p>We may suspend or remove any account that breaks these rules, without refund.</p>
+
+    <h3>5. Verification</h3>
+    <p>Verification is optional. It confirms you are the person in your photos. A badge is not a guarantee of anyone's character or intentions.</p>
+
+    <h3>6. Premium and boosts</h3>
+    <p>Premium costs KES 30 per day, KES 150 per week, or KES 500 per month. Boosts cost KES 50 for one hour or KES 100 for three hours. Prices are in Kenyan shillings and include any applicable taxes. Payments are taken through Instasend via M-Pesa.</p>
+    <p>Subscriptions do not renew automatically — you buy a period, and it ends. Because access begins immediately, payments are non-refundable except where the law requires it.</p>
+
+    <h3>7. Your content</h3>
+    <p>You keep ownership of your photos and messages. You give us permission to store and display them so the service can work. We may remove content that breaks these terms.</p>
+
+    <h3>8. Meeting people safely</h3>
+    <p>We do not run background checks and cannot guarantee anyone's identity or intentions. Never send money. Meet in public. Tell a friend where you are going. You meet other members at your own risk.</p>
+
+    <h3>9. Ending your account</h3>
+    <p>You can delete your account at any time by contacting us. We may suspend or end your access if you break these terms.</p>
+
+    <h3>10. Liability</h3>
+    <p>The service is provided as it is. To the extent the law allows, we are not liable for indirect losses, or for the conduct of other members.</p>
+
+    <h3>11. Governing law</h3>
+    <p>These terms are governed by the laws of Kenya, and the courts of Kenya have jurisdiction.</p>
+
+    <h3>12. Contact</h3>
+    <p>Email <a href="mailto:penzilove58@gmail.com">penzilove58@gmail.com</a> or WhatsApp <a href="https://wa.me/254136218832">0136 218 832</a>.</p>
+  `);
+}
+
 // Post-render wiring
 // ---------------------------------------------------------------------------
 function afterRender(path, params) {
