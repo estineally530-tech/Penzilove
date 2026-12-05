@@ -9,9 +9,6 @@ const state = {
   signupInterests: new Set(),
 };
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,7 +34,6 @@ async function api(path, opts = {}) {
   return data;
 }
 
-// Deterministic illustrated avatar — no real people's photos are used.
 function avatarFor(profile, size = 240) {
   if (profile.photos && profile.photos.length && !profile.locked) {
     return `/api/photos/${encodeURIComponent(profile.photos[0])}`;
@@ -70,12 +66,8 @@ const timeOf = (iso) => {
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 };
 
-// ---------------------------------------------------------------------------
-// Router
-// ---------------------------------------------------------------------------
 const routes = [
-    [/^\/$/, async () => (await fetch('/landing.html')).text()],
-
+  [/^\/$/, async () => (await fetch('/landing.html')).text()],
   [/^\/signup$/, signupScreen],
   [/^\/login$/, loginScreen],
   [/^\/verified$/, verifiedScreen],
@@ -88,9 +80,8 @@ const routes = [
   [/^\/premium$/, premiumScreen],
   [/^\/boost$/, boostScreen],
   [/^\/profile$/, profileScreen],
-    [/^\/privacy$/, privacyScreen],
+  [/^\/privacy$/, privacyScreen],
   [/^\/terms$/, termsScreen],
-
 ];
 
 async function render() {
@@ -104,9 +95,10 @@ async function render() {
     } catch { state.user = null; }
   }
 
-    const needsAuth = !['/', '/signup', '/login', '/verified', '/privacy', '/terms'].includes(path);
-
+  const needsAuth = !['/', '/signup', '/login', '/verified', '/privacy', '/terms'].includes(path);
   if (needsAuth && !state.user) return go('/login');
+
+  app.classList.toggle('wide', path === '/');
 
   for (const [re, fn] of routes) {
     const m = path.match(re);
@@ -147,60 +139,6 @@ function topbar(title, right = '') {
   </header>`;
 }
 
-// ---------------------------------------------------------------------------
-// Landing
-// ---------------------------------------------------------------------------
-async function landing() {
-  if (!state.config.social_proof) {
-    try { state.config = { ...state.config, ...(await api('/api/config')) }; } catch {}
-  }
-  const proof = state.config.social_proof;
-
-  return `
-  <div class="promo-bar">FREE until 20th Dec — 16 days left</div>
-
-  <div class="hero">
-    <span class="brand">Penzi<span>Love</span></span>
-    <span class="hero-badge">Kenya's verified dating app</span>
-    <h1>Find Your Person.<br/>In Your Town.</h1>
-    <p>Real profiles, verified people, and conversations that go somewhere.</p>
-    ${proof ? `<div class="social-proof"><span class="dot"></span>${esc(proof)}</div>` : ''}
-    <div class="area-line">Juja · Thika · Roysambu · Umoja · Westlands</div>
-  </div>
-
-  <div class="screen">
-    <div class="card card-warm">
-      <div style="display:flex;gap:12px;align-items:flex-start">
-        <div style="font-size:1.8rem">👩🏾‍🏫</div>
-        <div>
-          <div class="profile-name" style="font-size:1rem">Coach Mia</div>
-          <p style="margin:4px 0 0;font-size:.9rem">"Sasa mpoa! Mimi ni Mia. I'll pick someone for you every morning — someone who actually fits."</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>How it works</h3>
-      <div class="steps">
-        <div class="step"><span class="num">1</span><span class="txt">Create a profile with your photos and what you are looking for.</span></div>
-        <div class="step"><span class="num">2</span><span class="txt">Verify your email, then verify your identity for the gold badge.</span></div>
-        <div class="step"><span class="num">3</span><span class="txt">Discover people near you and start a real conversation.</span></div>
-      </div>
-      <a class="btn" href="#/signup">Join free</a>
-      <div style="height:10px"></div>
-      <a class="btn btn-ghost" href="#/login">Sign in</a>
-    </div>
-
-    <div class="card">
-      <h3>Safety first</h3>
-      <p style="margin:0">Never send money. Meet in public. Tell a friend where you are going. Report anything that feels wrong — we review every report.</p>
-    </div>
-  </div>`;
-}
-
-// ---------------------------------------------------------------------------
-// Auth
-// ---------------------------------------------------------------------------
 async function signupScreen() {
   if (!state.config.counties.length) {
     try { state.config = { ...state.config, ...(await api('/api/config')) }; } catch {}
@@ -321,9 +259,6 @@ async function verifiedScreen() {
   </div>`;
 }
 
-// ---------------------------------------------------------------------------
-// Discover
-// ---------------------------------------------------------------------------
 async function discoverScreen() {
   const { profiles, premium } = await api('/api/discover');
 
@@ -364,15 +299,11 @@ async function discoverScreen() {
       <p class="headline-gold">See who is really there — <em>unblur every profile.</em></p>
       <a class="btn btn-gold" href="#/premium">Unblur all profiles</a>
     </div>` : ''}
-        <div class="profile-grid">${cards}</div>
-
+    <div class="profile-grid">${cards}</div>
   </div>
   ${nav('/discover')}`;
 }
 
-// ---------------------------------------------------------------------------
-// Likes
-// ---------------------------------------------------------------------------
 async function likesScreen() {
   const { likes, premium, total } = await api('/api/likes');
 
@@ -404,9 +335,6 @@ async function likesScreen() {
   ${nav('/likes')}`;
 }
 
-// ---------------------------------------------------------------------------
-// Matches
-// ---------------------------------------------------------------------------
 async function matchesScreen() {
   const { matches } = await api('/api/matches');
   const list = matches.length
@@ -426,9 +354,6 @@ async function matchesScreen() {
   return `${topbar('Matches')}<div class="screen">${list}</div>${nav('/matches')}`;
 }
 
-// ---------------------------------------------------------------------------
-// Chat
-// ---------------------------------------------------------------------------
 async function chatScreen(matchId) {
   const data = await api(`/api/chat/${encodeURIComponent(matchId)}`);
   const p = data.profile;
@@ -472,9 +397,6 @@ async function chatScreen(matchId) {
       <button type="button" class="icon-btn" data-action="send-voice" title="Voice note">🎤</button>
       <button class="send-btn" type="submit" aria-label="Send">➤</button>
     </form>
-  </div>
-
-  <div id="chat-sheet" class="toast" style="bottom:auto;top:50%;transform:translate(-50%,-50%);padding:0;background:transparent;pointer-events:auto;display:none">
   </div>`;
 }
 
@@ -484,7 +406,7 @@ function chatMenu(matchId) {
 
   const sheet = document.createElement('div');
   sheet.id = 'chat-actions';
-  sheet.style.cssText = `position:fixed;inset:0;z-index:90;background:rgba(59,43,47,.35);
+  sheet.style.cssText = `position:fixed;inset:0;z-index:90;background:rgba(17,17,20,.35);
     display:flex;align-items:flex-end;justify-content:center;`;
   sheet.innerHTML = `
     <div style="background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px 28px">
@@ -527,9 +449,6 @@ function chatMenu(matchId) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Coach
-// ---------------------------------------------------------------------------
 async function coachScreen() {
   const data = await api('/api/coach');
   const p = data.pick;
@@ -548,7 +467,7 @@ async function coachScreen() {
       <span class="pill pill-gold">Today's pick</span>
       <div style="height:12px"></div>
       <div style="display:flex;gap:14px;align-items:center">
-        <img class="avatar avatar-lg ${p.locked ? 'blur' : ''}" src="${avatarFor(p)}" alt="" style="${p.locked ? 'filter:blur(10px)' : ''}" />
+        <img class="avatar avatar-lg" src="${avatarFor(p)}" alt="" style="${p.locked ? 'filter:blur(10px)' : ''}" />
         <div>
           <div class="profile-name">${esc(p.name)}, ${p.age} ${verifiedBadge(p)}</div>
           <div class="profile-meta">${esc(p.county)} · ${esc(p.looking_for)}</div>
@@ -562,9 +481,6 @@ async function coachScreen() {
   ${nav('/coach')}`;
 }
 
-// ---------------------------------------------------------------------------
-// Verification
-// ---------------------------------------------------------------------------
 async function verificationScreen() {
   const { status } = await api('/api/verification');
 
@@ -583,7 +499,7 @@ async function verificationScreen() {
       <div class="card card-gold" style="text-align:center">
         <div style="font-size:2.4rem">✅</div>
         <h2>You are verified</h2>
-        <p>Your gold badge is showing on your profile and you appear first in Discover.</p>
+        <p>Your badge is showing on your profile and you appear first in Discover.</p>
       </div></div>${nav('/profile')}`;
   }
 
@@ -591,7 +507,7 @@ async function verificationScreen() {
   ${topbar('Get verified')}
   <div class="screen">
     <div class="card">
-      <p style="margin-top:0">Verified profiles get a <strong>gold check badge</strong> and appear first in Discover. It takes about two minutes.</p>
+      <p style="margin-top:0">Verified profiles get a <strong>badge</strong> and appear first in Discover. It takes about two minutes.</p>
       <div class="steps">
         <div class="step"><span class="num">1</span><span class="txt">Upload your National ID or Passport</span></div>
         <div class="step"><span class="num">2</span><span class="txt">Take a selfie so we can match it to your ID</span></div>
@@ -612,7 +528,7 @@ async function verificationScreen() {
         </label>
       </div>
       <p style="font-size:.78rem;color:var(--ink-faint)">
-        Your ID is stored privately and is never shown to other users. We keep it only to confirm your identity.
+        Your ID is stored privately and is never shown to other users.
       </p>
       <button class="btn" type="submit">Submit for review</button>
     </form>
@@ -620,13 +536,10 @@ async function verificationScreen() {
   ${nav('/profile')}`;
 }
 
-// ---------------------------------------------------------------------------
-// Premium
-// ---------------------------------------------------------------------------
 async function premiumScreen() {
   const { plans, payment } = await api('/api/plans');
-    const day = plans.find((p) => p.id === 'premium_day');
-const week = plans.find((p) => p.id === 'premium_week');
+  const day = plans.find((p) => p.id === 'premium_day');
+  const week = plans.find((p) => p.id === 'premium_week');
   const month = plans.find((p) => p.id === 'premium_month');
 
   return `
@@ -638,7 +551,7 @@ const week = plans.find((p) => p.id === 'premium_week');
     </div>
 
     <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <div>
           <div class="price-row"><span class="price">KES ${day.amount}</span><small>/ day</small></div>
           <small>Try it for a day</small>
@@ -653,7 +566,6 @@ const week = plans.find((p) => p.id === 'premium_week');
         </div>
         <button class="btn btn-sm" data-plan="premium_week">Choose</button>
       </div>
-
       <div class="divider" style="margin:12px 0"></div>
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div>
@@ -678,9 +590,6 @@ const week = plans.find((p) => p.id === 'premium_week');
   ${nav('/profile')}`;
 }
 
-// ---------------------------------------------------------------------------
-// Boost
-// ---------------------------------------------------------------------------
 async function boostScreen() {
   const { plans, payment } = await api('/api/plans');
   const superB = plans.find((p) => p.id === 'boost_super');
@@ -726,9 +635,6 @@ async function boostScreen() {
   ${nav('/profile')}`;
 }
 
-// ---------------------------------------------------------------------------
-// Profile
-// ---------------------------------------------------------------------------
 async function profileScreen() {
   const u = state.user;
   const verified = u.verification_status === 'verified';
@@ -770,7 +676,6 @@ async function profileScreen() {
   ${nav('/profile')}`;
 }
 
-// ---------------------------------------------------------------------------
 function legalPage(title, updated, body) {
   return `
   ${topbar(title)}
@@ -786,50 +691,6 @@ function legalPage(title, updated, body) {
 }
 
 async function privacyScreen() {
-  return legalPage('Privacy Policy', '5 December 2026', `
-    <h3>1. Who we are</h3>
-    <p>PenziLove ("we", "us") operates a dating service for people in Kenya. We are the data controller for the personal data described below.</p>
-
-    <h3>2. What we collect</h3>
-    <ul>
-      <li><strong>Account data</strong> — name, email address, password (stored hashed), age, gender, county.</li>
-      <li><strong>Profile data</strong> — photos, interests, what you are looking for, and anything you write in your bio.</li>
-      <li><strong>Verification data</strong> — a photo of your National ID or passport and a selfie, if you choose to verify.</li>
-      <li><strong>Messages</strong> — the content of conversations with people you match with.</li>
-      <li><strong>Payment data</strong> — the M-Pesa number you pay from, the amount, and the transaction reference. We never see your M-Pesa PIN.</li>
-      <li><strong>Technical data</strong> — IP address, device type, and pages visited.</li>
-    </ul>
-
-    <h3>3. Why we use it</h3>
-    <p>To create and run your account, show you profiles, deliver messages, verify identity, take payments, prevent fraud and abuse, and meet our legal obligations. Where we rely on consent — for example for ID verification — you can withdraw it at any time by contacting us.</p>
-
-    <h3>4. Who we share it with</h3>
-    <ul>
-      <li><strong>Other users</strong> — your name, age, county, photos, interests and bio are visible to other members. Your email is never shown.</li>
-      <li><strong>Instasend</strong> — to process M-Pesa payments.</li>
-      <li><strong>Cloudflare</strong> — our hosting and database provider.</li>
-      <li><strong>Authorities</strong> — where the law requires it.</li>
-    </ul>
-    <p>We do not sell your personal data.</p>
-
-    <h3>5. How long we keep it</h3>
-    <p>Account and profile data while your account is open. Verification documents are deleted within 30 days of the review decision. Messages are deleted when a conversation is removed. Payment records are kept for seven years to meet tax rules.</p>
-
-    <h3>6. Your rights</h3>
-    <p>Under the Kenya Data Protection Act 2019 you can ask to see, correct, or delete your data, object to processing, or ask for a copy. Contact us and we will respond within 30 days. You can also complain to the Office of the Data Protection Commissioner.</p>
-
-    <h3>7. Security</h3>
-    <p>Passwords are hashed with PBKDF2. Sessions use secure, HTTP-only cookies. ID documents are stored privately and are never served to other users.</p>
-
-    <h3>8. Children</h3>
-    <p>PenziLove is for people aged 18 and over. We do not knowingly collect data from anyone under 18.</p>
-
-    <h3>9. Contact</h3>
-    <p>Email <a href="mailto:penzilove58@gmail.com">penzilove58@gmail.com</a> or WhatsApp <a href="https://wa.me/254136218832">0136 218 832</a>.</p>
-  `);
-}
-
-async function termsScreen() {async function privacyScreen() {
   return legalPage('Privacy', '5 December 2026', `
     <h3>Your photos</h3>
     <p>Your photos are stored on Cloudflare's servers and shown to other members on your profile. Nobody outside PenziLove can browse them. If you delete a photo or close your account, we delete it.</p>
@@ -857,7 +718,7 @@ async function termsScreen() {async function privacyScreen() {
     </ul>
 
     <h3>What we do collect</h3>
-    <p>Your name, email, age, gender, county, photos, interests, your messages, and the M-Pesa number you pay from. That is what makes the app work.</p>
+    <p>Your name, email, age, gender, county, photos, interests, your messages, and the M-Pesa number you pay from.</p>
 
     <h3>Your choices</h3>
     <p>You can ask to see everything we hold about you, correct it, or delete your account and everything in it. Email us and we will do it within 30 days.</p>
@@ -896,9 +757,8 @@ async function termsScreen() {
   `);
 }
 
-// Post-render wiring
-// ---------------------------------------------------------------------------
 function afterRender(path, params) {
+  if (path === '/') wireLanding();
   if (path === '/signup') wireSignup();
   if (path === '/login') wireLogin();
   if (path === '/discover') wireDiscover();
@@ -909,6 +769,15 @@ function afterRender(path, params) {
 
   const msgs = document.getElementById('messages');
   if (msgs) msgs.scrollTop = msgs.scrollHeight;
+}
+
+function wireLanding() {
+  app.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-scroll]');
+    if (!btn) return;
+    const el = document.getElementById(btn.dataset.scroll);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 }
 
 function wireSignup() {
@@ -980,7 +849,7 @@ function wireDiscover() {
         method: 'POST',
         body: JSON.stringify({ to_user: btn.dataset.id }),
       });
-      btn.textContent = res.matched ? '💛 It\'s a match!' : '💛 Liked';
+      btn.textContent = res.matched ? "💛 It's a match!" : '💛 Liked';
       btn.disabled = true;
       if (res.matched) toast("It's a match — check your Matches tab.");
     } catch (err) { toast(err.message); }
@@ -1083,7 +952,6 @@ function wirePayments() {
   });
 }
 
-// Polls the payment until it settles, so access unlocks without a page reload.
 async function watchPayment(paymentId, attempts = 20) {
   for (let i = 0; i < attempts; i++) {
     await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -1122,8 +990,5 @@ function wireProfile() {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Boot
-// ---------------------------------------------------------------------------
 window.addEventListener('hashchange', render);
 render();
