@@ -88,6 +88,9 @@ const routes = [
   [/^\/premium$/, premiumScreen],
   [/^\/boost$/, boostScreen],
   [/^\/profile$/, profileScreen],
+    [/^\/privacy$/, privacyScreen],
+  [/^\/terms$/, termsScreen],
+
 ];
 
 async function render() {
