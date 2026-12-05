@@ -620,7 +620,8 @@ async function verificationScreen() {
 // ---------------------------------------------------------------------------
 async function premiumScreen() {
   const { plans, payment } = await api('/api/plans');
-  const week = plans.find((p) => p.id === 'premium_week');
+    const day = plans.find((p) => p.id === 'premium_day');
+const week = plans.find((p) => p.id === 'premium_week');
   const month = plans.find((p) => p.id === 'premium_month');
 
   return `
