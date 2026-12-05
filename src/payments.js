@@ -250,8 +250,8 @@ export async function fulfilPayment(env, { paymentId, providerRef }) {
 }
 
 function planFor(product) {
-  return {
-    premium_week:  { days: 7 },
+  return {  premium_day:   { days: 1 },
+premium_week:  { days: 7 },
     premium_month: { days: 30 },
     boost_super:   { hours: 1 },
     boost_mega:    { hours: 3 },
