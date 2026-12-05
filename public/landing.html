@@ -21,7 +21,8 @@
   .signin:hover { color: var(--red); }
 
   .hero-split { display: grid; gap: 44px; padding: 64px 28px 76px; background: linear-gradient(135deg, #fff 0%, #fdf2f4 55%, #fce7eb 100%); align-items: center; }
-  @media (min-width: 900px) { .hero-split { grid-template-columns: 1.05fr .95fr; padding: 84px 48px 100px; } }
+      min-height: calc(100vh - 118px);
+@media (min-width: 900px) { .hero-split { grid-template-columns: 1.05fr .95fr; padding: 84px 48px 100px; } }
 
   .badge-pill { display: inline-flex; align-items: center; gap: 9px; background: #fff; border: 1px solid var(--line); padding: 8px 17px; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-soft); }
   .badge-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
