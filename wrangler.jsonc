@@ -21,13 +21,6 @@
     }
   ],
 
-  // Photos + private ID documents. Create with `npm run r2:create`
-  "r2_buckets": [
-    {
-      "binding": "PHOTOS",
-      "bucket_name": "penzi-photos"
-    }
-  ],
 
   // Polls pending Instasend payments every 2 minutes as a fallback to the webhook.
   "triggers": {
