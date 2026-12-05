@@ -11,16 +11,13 @@ const COUNTIES = [
 ];
 
 const PLANS = {
-   premium_day:   { label: 'Premium — 1 day',   amount: 30,  days: 1 },
- premium_week:  { label: 'Premium — 1 week',  amount: 150, days: 7 },
+  premium_day:   { label: 'Premium — 1 day',   amount: 30,  days: 1 },
+  premium_week:  { label: 'Premium — 1 week',  amount: 150, days: 7 },
   premium_month: { label: 'Premium — 1 month', amount: 500, days: 30 },
   boost_super:   { label: 'Super Penzi Boost', amount: 50,  hours: 1 },
   boost_mega:    { label: 'Mega Boost',        amount: 100, hours: 3 },
 };
 
-// ---------------------------------------------------------------------------
-// Router
-// ---------------------------------------------------------------------------
 export async function handleApi(request, env, url) {
   const path = url.pathname.replace(/\/+$/, '') || '/api';
   const method = request.method;
@@ -35,6 +32,9 @@ export async function handleApi(request, env, url) {
 
     route('GET',   /^\/api\/me$/, getMe),
     route('PATCH', /^\/api\/me$/, updateMe),
+
+    route('GET',  /^\/api\/onboarding$/, getOnboarding),
+    route('POST', /^\/api\/onboarding$/, postOnboarding),
 
     route('GET',  /^\/api\/discover$/, discover),
     route('POST', /^\/api\/likes$/, sendLike),
@@ -72,9 +72,6 @@ export async function handleApi(request, env, url) {
   return fail('Not found', 404);
 }
 
-// ---------------------------------------------------------------------------
-// Auth
-// ---------------------------------------------------------------------------
 async function signup(request, env) {
   const form = await request.formData();
   const get = (k) => (form.get(k) || '').toString().trim();
@@ -94,7 +91,7 @@ async function signup(request, env) {
   if (!Number.isFinite(age) || age < 18 || age > 99) return fail('You must be 18 or older');
   if (!['female', 'male', 'other'].includes(gender)) return fail('Select a gender');
   if (!COUNTIES.includes(county)) return fail('Select your county');
-  if (!['Serious', 'Friendship', 'Marriage'].includes(lookingFor)) return fail('Select what you are looking for');
+  if (!['Marriage', 'Vibes', 'Friendship'].includes(lookingFor)) return fail('Select what you are looking for');
 
   const existing = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
   if (existing) return fail('An account with that email already exists', 409);
@@ -102,7 +99,6 @@ async function signup(request, env) {
   const { hash, salt } = await hashPassword(password);
   const userId = uid('u_');
 
-  // Photos: up to 3, stored in R2. Skipped gracefully if R2 is not enabled.
   const photoKeys = [];
   for (const field of ['photo1', 'photo2', 'photo3']) {
     const file = form.get(field);
@@ -117,17 +113,25 @@ async function signup(request, env) {
     }
   }
 
+  let selfieKey = null;
+  const selfie = form.get('selfie');
+  if (selfie && typeof selfie === 'object' && selfie.size > 0 && env.PHOTOS) {
+    selfieKey = `selfies/${userId}/${uid()}${extOf(selfie.type)}`;
+    await env.PHOTOS.put(selfieKey, await selfie.arrayBuffer(), {
+      httpMetadata: { contentType: selfie.type || 'image/jpeg' },
+    });
+  }
+
   await env.DB.prepare(
     `INSERT INTO users (id, email, password_hash, password_salt, name, age, gender, county,
-                        looking_for, interests, photos, email_verified)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`
+                        looking_for, interests, photos, selfie_key, blue_tick, email_verified)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`
   ).bind(userId, email, hash, salt, name, age, gender, county, lookingFor,
-         JSON.stringify(interests), JSON.stringify(photoKeys)).run();
+         JSON.stringify(interests), JSON.stringify(photoKeys), selfieKey, selfieKey ? 1 : 0).run();
 
   const link = await issueVerification(env, userId, email);
   const { token } = await createSession(env, userId);
 
-  // Give every new account one seeded conversation so chat is not empty.
   await seedWelcomeChat(env, userId, gender);
 
   return json(
@@ -207,9 +211,6 @@ async function logout(request, env) {
   return json({ ok: true }, 200, { 'set-cookie': clearCookie() });
 }
 
-// ---------------------------------------------------------------------------
-// Me
-// ---------------------------------------------------------------------------
 const getUser = (env, id) => env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first();
 
 async function getMe(request, env) {
@@ -226,7 +227,7 @@ async function updateMe(request, env) {
 
   if (typeof body.bio === 'string') { fields.push('bio = ?'); values.push(body.bio.slice(0, 500)); }
   if (Array.isArray(body.interests)) { fields.push('interests = ?'); values.push(JSON.stringify(body.interests.slice(0, 12))); }
-  if (typeof body.looking_for === 'string' && ['Serious', 'Friendship', 'Marriage'].includes(body.looking_for)) {
+  if (typeof body.looking_for === 'string' && ['Marriage', 'Vibes', 'Friendship'].includes(body.looking_for)) {
     fields.push('looking_for = ?'); values.push(body.looking_for);
   }
   if (!fields.length) return fail('Nothing to update');
@@ -236,6 +237,96 @@ async function updateMe(request, env) {
   return json({ ok: true, user: selfProfile(await getUser(env, user.id)) });
 }
 
+// ---------------------------------------------------------------------------
+// Mia / Mike onboarding bot — CEO approved lines, do not change
+// ---------------------------------------------------------------------------
+const BOT = {
+  start: {
+    male: 'Sasa bro! Karibu PenziLove. Mimi ni Mike, niko hapa kukusort na mpoa wako. Uko ready?',
+    female: 'Sasa mpoa! Karibu PenziLove. Mimi ni Mia, niko hapa kukusort na boy wako. Uko ready?',
+  },
+  questions: [
+    { key: 'type', male: 'Sawa bro. Type gani unataka? Mrefu? Mfupi? Slim? Thick? Funny? Mpoa wa vibes?', female: 'Sawa love. Type gani unataka? Mrefu? Mfupi? Slim? Thick? Funny? Boy wa vibes?' },
+    { key: 'area', male: 'Sawa. Area gani unataka mpoa atoke? Umoja? Roysambu? Kayole? Westi? Uko wapi?', female: 'Sawa. Area gani unataka boy atoke? Umoja? Roysambu? Kayole? Westi? Uko wapi?' },
+    { key: 'area_pref', male: 'Sawa. Mpoa wa hizo area ama unaprefer wa wapi?', female: 'Sawa. Boy wa hizo area ama unaprefer wa wapi?' },
+    { key: 'skin', male: 'Light skin ama dark skin? Ama any inakubamba?', female: 'Light skin ama dark skin? Ama any inakubamba?' },
+    { key: 'tribe', male: 'Tribe ina matter kwako ama any tribe iko sawa?', female: 'Tribe ina matter kwako ama any tribe iko sawa?' },
+    { key: 'intent', male: 'Unatafuta partner ama casual? Unataka serious ama just vibes?', female: 'Unatafuta partner ama casual? Unataka serious ama just vibes?' },
+    { key: 'hair', male: 'Sawa bro. Last one. Hairstyle ya dem humatter kwako? Like kunyoa, dredz na kusuka? Ama any iko sawa?', female: 'Sawa love. Last one. Hair style ya jamaa ina matter kwako? Kuna wa dredi, bald na trimmed hair. Na beard? Unapenda clean shaven, beard kidogo, ama big beard?' },
+  ],
+  after: 'Sawa. Wacha nione your matches you choose.',
+  lookNow: 'Nikuangalie wenye wako online sahi?',
+  reveal: 'Sawasawa, ndio hawa sasa 👇',
+};
+
+const coachFor = (user) => (user.gender === 'male' ? 'Mike' : 'Mia');
+const lineFor = (obj, user) => (user.gender === 'male' ? obj.male : obj.female);
+
+function botTranscript(user, step, answers) {
+  const t = [{ from: 'bot', text: lineFor(BOT.start, user) }];
+  for (let i = 0; i < 7; i++) {
+    if (step < i + 1) break;
+    t.push({ from: 'bot', text: lineFor(BOT.questions[i], user) });
+    const a = answers[BOT.questions[i].key];
+    if (a) t.push({ from: 'user', text: a });
+  }
+  if (step >= 8) {
+    t.push({ from: 'bot', text: BOT.after });
+    t.push({ from: 'bot', text: BOT.lookNow });
+  }
+  return t;
+}
+
+async function getOnboarding(request, env) {
+  const user = await requireUser(request, env);
+  const row = await env.DB.prepare('SELECT * FROM onboarding WHERE user_id = ?').bind(user.id).first();
+  const step = row?.step ?? 0;
+  const answers = parseJson(row?.answers || '{}', {});
+  return json({
+    coach: coachFor(user),
+    step,
+    answers,
+    completed: !!row?.completed,
+    transcript: botTranscript(user, step, answers),
+  });
+}
+
+async function postOnboarding(request, env) {
+  const user = await requireUser(request, env);
+  const body = await request.json().catch(() => ({}));
+  const answer = (body.answer || '').toString().trim().slice(0, 500);
+  if (!answer) return fail('Type an answer');
+
+  const row = await env.DB.prepare('SELECT * FROM onboarding WHERE user_id = ?').bind(user.id).first();
+  let step = row?.step ?? 0;
+  const answers = parseJson(row?.answers || '{}', {});
+  let completed = !!row?.completed;
+
+  if (step === 0) {
+    step = 1;
+  } else if (step >= 1 && step <= 7) {
+    answers[BOT.questions[step - 1].key] = answer;
+    step += 1;
+  } else if (step === 8) {
+    completed = true;
+  }
+
+  await env.DB.prepare(
+    `INSERT INTO onboarding (user_id, step, answers, completed, updated_at)
+     VALUES (?, ?, ?, ?, datetime('now'))
+     ON CONFLICT(user_id) DO UPDATE SET
+       step = excluded.step, answers = excluded.answers,
+       completed = excluded.completed, updated_at = datetime('now')`
+  ).bind(user.id, step, JSON.stringify(answers), completed ? 1 : 0).run();
+
+  return json({
+    coach: coachFor(user),
+    step,
+    answers,
+    completed,
+    transcript: botTranscript(user, step, answers),
+  });
+}
 // ---------------------------------------------------------------------------
 // Discover / likes / matches
 // ---------------------------------------------------------------------------
@@ -333,9 +424,12 @@ async function getChat(request, env, url, matchId) {
     'SELECT * FROM messages WHERE match_id = ? ORDER BY created_at ASC LIMIT 200'
   ).bind(matchId).all();
 
+  const nudge = msgs.results.length >= 10;
+
   return json({
     match_id: matchId,
     unmatched: !!match.unmatched,
+    nudge,
     profile: publicProfile(other),
     messages: msgs.results.map((m) => ({
       id: m.id,
@@ -351,7 +445,8 @@ async function postMessage(request, env, url, matchId) {
   const user = await requireUser(request, env);
   const { match } = await loadMatch(env, matchId, user.id);
   if (match.unmatched) return fail('This conversation has ended', 409);
-    // Free members get 2 chats a day. Replying in a chat you already started today is free.
+
+  // Free members get 2 chats a day. Replying in a chat you already started today is free.
   if (!isPremium(user)) {
     const alreadyToday = await env.DB.prepare(
       `SELECT 1 AS x FROM messages
@@ -370,11 +465,16 @@ async function postMessage(request, env, url, matchId) {
     }
   }
 
-
   const body = await request.json().catch(() => ({}));
   const text = (body.body || '').toString().trim();
   const kind = ['text', 'photo', 'voice'].includes(body.kind) ? body.kind : 'text';
   if (!text) return fail('Message is empty');
+
+  // Keep the conversation inside PenziLove.
+  const digits = text.replace(/[^\d]/g, '');
+  if (/(254|0)(7\d{8}|1\d{8})/.test(digits)) {
+    return fail("For your safety, keep chatting here. Don't share numbers until you meet in public.", 422);
+  }
 
   const id = uid('msg_');
   await env.DB.prepare(
@@ -471,7 +571,6 @@ async function submitVerification(request, env) {
     return fail('Files must be under 10 MB');
   }
 
-  // Private prefix — never served by /api/photos.
   const idKey = `verification/${user.id}/id-${Date.now()}${extOf(idDoc.type)}`;
   const selfieKey = `verification/${user.id}/selfie-${Date.now()}${extOf(selfie.type)}`;
 
@@ -494,7 +593,7 @@ async function verificationStatus(request, env) {
 }
 
 // ---------------------------------------------------------------------------
-// Premium / boosts / M-Pesa
+// Premium / boosts / payments
 // ---------------------------------------------------------------------------
 async function plans(request, env) {
   return json({
@@ -553,7 +652,6 @@ async function checkout(env, user, product, plan, payerRef) {
   });
 }
 
-// The checkout screen polls this to settle a payment without waiting for the cron.
 async function paymentStatus(request, env, url, paymentId) {
   const user = await requireUser(request, env);
   const payment = await env.DB.prepare(
@@ -571,8 +669,6 @@ async function paymentStatus(request, env, url, paymentId) {
   });
 }
 
-// Instasend (or M-Pesa) posts here when a payment completes.
-// Configure this URL as INSTASEND_CALLBACK_URL.
 async function paymentWebhook(request, env) {
   const secret = request.headers.get('x-webhook-secret') || '';
   if (!env.PAYMENT_WEBHOOK_SECRET || secret !== env.PAYMENT_WEBHOOK_SECRET) {
@@ -634,7 +730,6 @@ async function uploadPhoto(request, env) {
 
 async function servePhoto(request, env, url, key) {
   const decoded = decodeURIComponent(key);
-  // ID documents are private: never serve the verification/ prefix.
   if (decoded.startsWith('verification/')) return fail('Not found', 404);
   if (!env.PHOTOS) return fail('Not found', 404);
 
@@ -663,7 +758,6 @@ function extOf(mime) {
   return map[mime] || '.jpg';
 }
 
-// One seeded conversation so the chat screen is never empty.
 async function seedWelcomeChat(env, userId, gender) {
   const want = gender === 'male' ? 'female' : 'male';
   const demo = await env.DB.prepare(
