@@ -45,7 +45,6 @@ export async function hashPassword(password, saltB64) {
 
 export async function verifyPassword(password, hashB64, saltB64) {
   const { hash } = await hashPassword(password, saltB64);
-  // constant-time-ish comparison
   if (hash.length !== hashB64.length) return false;
   let diff = 0;
   for (let i = 0; i < hash.length; i++) diff |= hash.charCodeAt(i) ^ hashB64.charCodeAt(i);
@@ -103,9 +102,8 @@ export function parseJson(value, fallback) {
   try { return JSON.parse(value); } catch { return fallback; }
 }
 
-// Shape a user row for the client. Never leaks email or password material.
 export function publicProfile(row, { locked = false } = {}) {
-  const out = {
+  return {
     id: row.id,
     name: locked ? row.name.charAt(0) + '•••' : row.name,
     age: row.age,
@@ -119,10 +117,23 @@ export function publicProfile(row, { locked = false } = {}) {
     is_demo: !!row.is_demo,
     locked,
   };
-  return out;
 }
 
 export function selfProfile(row) {
+  const photos = parseJson(row.photos, []);
+  const interests = parseJson(row.interests, []);
+
+  let pct = 0;
+  if (row.name) pct += 10;
+  if (row.age) pct += 10;
+  if (row.county) pct += 10;
+  if (row.looking_for) pct += 10;
+  if (row.bio) pct += 15;
+  if (interests.length >= 3) pct += 15;
+  if (photos.length >= 1) pct += 15;
+  if (row.selfie_key) pct += 10;
+  if (row.verification_status === 'verified') pct += 5;
+
   return {
     id: row.id,
     email: row.email,
@@ -131,14 +142,16 @@ export function selfProfile(row) {
     gender: row.gender,
     county: row.county,
     looking_for: row.looking_for,
-    interests: parseJson(row.interests, []),
+    interests,
     bio: row.bio,
-    photos: parseJson(row.photos, []),
+    photos,
     email_verified: !!row.email_verified,
     verification_status: row.verification_status,
     is_premium: !!row.is_premium,
     premium_until: row.premium_until,
     boost_until: row.boost_until,
+    blue_tick: !!row.blue_tick,
+    profile_completion: pct,
   };
 }
 
@@ -147,11 +160,6 @@ export async function getConfig(env, key, fallback = '') {
   return row ? row.value : fallback;
 }
 
-// ---------------------------------------------------------------------------
-// Email. No provider is wired up yet — this logs the message and, in local dev,
-// returns the link so you can click through. Replace the body of this function
-// with Resend / MailChannels / Cloudflare Email Workers.
-// ---------------------------------------------------------------------------
 export async function sendEmail(env, { to, subject, text, link }) {
   console.log(`[email] to=${to} subject="${subject}"\n${text}${link ? `\n${link}` : ''}`);
   return { delivered: false, devLink: link };
