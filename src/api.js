@@ -11,7 +11,8 @@ const COUNTIES = [
 ];
 
 const PLANS = {
-  premium_week:  { label: 'Premium — 1 week',  amount: 150, days: 7 },
+   premium_day:   { label: 'Premium — 1 day',   amount: 30,  days: 1 },
+ premium_week:  { label: 'Premium — 1 week',  amount: 150, days: 7 },
   premium_month: { label: 'Premium — 1 month', amount: 500, days: 30 },
   boost_super:   { label: 'Super Penzi Boost', amount: 50,  hours: 1 },
   boost_mega:    { label: 'Mega Boost',        amount: 100, hours: 3 },
