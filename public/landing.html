@@ -1,0 +1,153 @@
+<style>
+  .app.wide { max-width: 980px; }
+
+  .site-nav {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; gap: 20px;
+    padding: 14px 22px;
+    background: rgba(255, 255, 255, .93);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-nav .brand { font-size: 1.3rem; }
+  .nav-links { display: none; gap: 20px; flex: 1; }
+  @media (min-width: 720px) { .nav-links { display: flex; } }
+  .nav-link {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    font: inherit; font-size: .86rem; font-weight: 600; color: var(--ink-soft);
+  }
+  .nav-link:hover { color: var(--rose-600); }
+  .nav-cta { display: flex; gap: 8px; margin-left: auto; align-items: center; }
+
+  .section { padding: 52px 22px; }
+  .section-alt { background: linear-gradient(180deg, var(--rose-50), #fff); }
+  .section-head { text-align: center; margin-bottom: 28px; }
+  .section-head h2 { font-size: 1.7rem; margin-bottom: 6px; }
+  .section-head p { margin: 0; font-size: .93rem; }
+
+  .feature-grid { display: grid; gap: 14px; }
+  @media (min-width: 640px) { .feature-grid { grid-template-columns: 1fr 1fr; } }
+  .feature {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow-sm);
+  }
+  .feature .ico { font-size: 1.6rem; display: block; margin-bottom: 10px; }
+  .feature h3 { font-size: 1.02rem; margin-bottom: 5px; }
+  .feature p { margin: 0; font-size: .87rem; }
+
+  .site-footer {
+    padding: 36px 22px 44px; border-top: 1px solid var(--line);
+    text-align: center; background: var(--cream-2);
+  }
+  .site-footer .brand { display: block; margin-bottom: 14px; font-size: 1.3rem; }
+  .site-footer p { font-size: .8rem; margin: 0 0 6px; }
+  .footer-links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 16px; }
+  .footer-links button {
+    background: none; border: 0; font: inherit; font-size: .82rem;
+    color: var(--ink-soft); cursor: pointer;
+  }
+  .footer-links button:hover { color: var(--rose-600); }
+
+  .hero-wide { padding: 64px 22px 56px; }
+  .hero-wide h1 { font-size: 2.6rem; }
+  @media (min-width: 720px) { .hero-wide h1 { font-size: 3.2rem; } }
+  .hero-wide p { font-size: 1.05rem; max-width: 460px; }
+  .steps-wide { max-width: 560px; margin: 0 auto; }
+</style>
+
+<header class="site-nav">
+  <span class="brand">Penzi<span>Love</span></span>
+  <nav class="nav-links">
+    <button class="nav-link" data-scroll="why">Why us</button>
+    <button class="nav-link" data-scroll="how">How it works</button>
+    <button class="nav-link" data-scroll="safety">Safety</button>
+    <button class="nav-link" data-scroll="premium">Premium</button>
+  </nav>
+  <div class="nav-cta">
+    <a class="btn btn-ghost btn-sm" href="#/login">Sign in</a>
+    <a class="btn btn-sm" href="#/signup">Join free</a>
+  </div>
+</header>
+
+<div class="promo-bar" id="promo-bar">FREE until 20th Dec — 15 days left</div>
+
+<div class="hero hero-wide">
+  <span class="hero-badge">Kenya's verified dating app</span>
+  <h1>Find Your Person.<br/>In Your Town.</h1>
+  <p>Real profiles, verified people, and conversations that go somewhere.</p>
+  <div class="social-proof"><span class="dot"></span>Join verified singles across Kenya</div>
+  <div style="height:20px"></div>
+  <a class="btn" href="#/signup" style="max-width:280px;margin:0 auto">Join free</a>
+  <div class="area-line">Juja · Thika · Roysambu · Umoja · Westlands</div>
+</div>
+
+<section class="section" id="why">
+  <div class="section-head">
+    <h2>Why PenziLove</h2>
+    <p>Built for Kenyan singles who are tired of games.</p>
+  </div>
+  <div class="feature-grid">
+    <div class="feature"><span class="ico">🛡️</span><h3>Verified people</h3><p>ID and selfie checks give verified members a gold badge — and first place in Discover.</p></div>
+    <div class="feature"><span class="ico">💬</span><h3>Real intentions</h3><p>Say whether you want something serious, friendship, or marriage. No guessing.</p></div>
+    <div class="feature"><span class="ico">✨</span><h3>Coach Mia &amp; Mike</h3><p>A daily pick from someone who actually fits what you said you want.</p></div>
+    <div class="feature"><span class="ico">📍</span><h3>Near you</h3><p>Match with people in your town — Juja, Thika, Roysambu, Umoja, Westlands.</p></div>
+  </div>
+</section>
+
+<section class="section section-alt" id="how">
+  <div class="section-head"><h2>How it works</h2><p>Three steps, about two minutes.</p></div>
+  <div class="steps steps-wide">
+    <div class="step"><span class="num">1</span><span class="txt">Create a profile with your photos and what you are looking for.</span></div>
+    <div class="step"><span class="num">2</span><span class="txt">Verify your email, then your ID for the gold badge.</span></div>
+    <div class="step"><span class="num">3</span><span class="txt">Discover people near you and start a real conversation.</span></div>
+  </div>
+  <div style="height:22px"></div>
+  <div class="card card-warm" style="max-width:560px;margin:0 auto">
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <div style="font-size:1.8rem">👩🏾‍🏫</div>
+      <div>
+        <div class="profile-name" style="font-size:1rem">Coach Mia</div>
+        <p style="margin:4px 0 0;font-size:.9rem">"Sasa mpoa! Mimi ni Mia. I'll pick someone for you every morning — someone who actually fits."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="safety">
+  <div class="section-head"><h2>Safety first</h2><p>Every report is reviewed by a person.</p></div>
+  <div class="card card-warm" style="max-width:560px;margin:0 auto">
+    <p style="margin:0 0 10px"><strong>Never send money.</strong> No genuine match will ask you to.</p>
+    <p style="margin:0 0 10px"><strong>Meet in public.</strong> First dates in busy places, in daylight.</p>
+    <p style="margin:0"><strong>Tell a friend.</strong> Someone should always know where you are.</p>
+  </div>
+</section>
+
+<section class="section section-alt" id="premium">
+  <div class="section-head"><h2>Premium</h2><p>See everyone clearly.</p></div>
+  <div class="card card-gold" style="max-width:560px;margin:0 auto">
+    <p class="headline-gold">UNBLUR ALL PROFILES — <em>See everyone clearly.</em></p>
+    <p style="font-size:.88rem;margin-bottom:14px">KES 150 / week or KES 500 / month. Pay with M-Pesa.</p>
+    <a class="btn btn-gold" href="#/premium">See Premium</a>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="section-head"><h2>Contact us</h2><p>We answer every message.</p></div>
+  <div class="card" style="max-width:560px;margin:0 auto">
+    <p style="margin:0 0 8px">Email: <a href="mailto:hello@penzilove.co.ke">hello@penzilove.co.ke</a></p>
+    <p style="margin:0">Support hours: Monday to Saturday, 9am – 6pm EAT</p>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <span class="brand">Penzi<span>Love</span></span>
+  <div class="footer-links">
+    <button data-scroll="why">Why us</button>
+    <button data-scroll="how">How it works</button>
+    <button data-scroll="safety">Safety</button>
+    <button data-scroll="premium">Premium</button>
+    <button data-scroll="contact">Contact us</button>
+  </div>
+  <p>© 2026 PenziLove. Made in Kenya.</p>
+  <p>Never send money. Meet in public. Tell a friend.</p>
+</footer>
