@@ -14,7 +14,14 @@
 
   // Replace database_id with the value printed by `npm run db:create`
   "d1_databases": [
+     "r2_buckets": [
     {
+      "binding": "PHOTOS",
+      "bucket_name": "penzilovephotos"
+    }
+  ],
+
+{
       "binding": "DB",
       "database_name": "penzi-db",
       "database_id": "463a24d3-25ab-49db-a9df-4d21120ec2fa"
