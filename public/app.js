@@ -67,7 +67,21 @@ const timeOf = (iso) => {
 };
 
 const routes = [
-  [/^\/$/, async () => (await fetch('/landing.html')).text()],
+  [/^\/$/, async () => {
+    try {
+      const res = await fetch('/landing.html', { cache: 'no-store' });
+      const text = await res.text();
+      if (res.ok && text.includes('site-nav')) return text;
+    } catch { /* fall through */ }
+    return `
+      <div class="hero hero-wide">
+        <span class="hero-badge">Kenya's verified dating app</span>
+        <h1>Find Your Person.<br/>In Your Town.</h1>
+        <p>Real profiles, verified people, and conversations that go somewhere.</p>
+        <div style="height:20px"></div>
+        <a class="btn" href="#/signup" style="max-width:280px;margin:0 auto">Join free</a>
+      </div>`;
+  }],
   [/^\/signup$/, signupScreen],
   [/^\/login$/, loginScreen],
   [/^\/verified$/, verifiedScreen],
@@ -95,7 +109,8 @@ async function render() {
     } catch { state.user = null; }
   }
 
-  const needsAuth = !['/', '/signup', '/login', '/verified', '/privacy', '/terms'].includes(path);
+  const protectedPaths = ['/discover', '/likes', '/matches', '/coach', '/profile', '/verify', '/premium', '/boost'];
+  const needsAuth = protectedPaths.some((p) => path === p || path.startsWith(p + '/'));
   if (needsAuth && !state.user) return go('/login');
 
   app.classList.toggle('wide', path === '/');
@@ -258,7 +273,6 @@ async function verifiedScreen() {
     </div>
   </div>`;
 }
-
 async function discoverScreen() {
   const { profiles, premium } = await api('/api/discover');
 
@@ -397,6 +411,9 @@ async function chatScreen(matchId) {
       <button type="button" class="icon-btn" data-action="send-voice" title="Voice note">🎤</button>
       <button class="send-btn" type="submit" aria-label="Send">➤</button>
     </form>
+  </div>
+
+  <div id="chat-sheet" class="toast" style="bottom:auto;top:50%;transform:translate(-50%,-50%);padding:0;background:transparent;pointer-events:auto;display:none">
   </div>`;
 }
 
@@ -406,7 +423,7 @@ function chatMenu(matchId) {
 
   const sheet = document.createElement('div');
   sheet.id = 'chat-actions';
-  sheet.style.cssText = `position:fixed;inset:0;z-index:90;background:rgba(17,17,20,.35);
+  sheet.style.cssText = `position:fixed;inset:0;z-index:90;background:rgba(59,43,47,.35);
     display:flex;align-items:flex-end;justify-content:center;`;
   sheet.innerHTML = `
     <div style="background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px 28px">
@@ -467,7 +484,7 @@ async function coachScreen() {
       <span class="pill pill-gold">Today's pick</span>
       <div style="height:12px"></div>
       <div style="display:flex;gap:14px;align-items:center">
-        <img class="avatar avatar-lg" src="${avatarFor(p)}" alt="" style="${p.locked ? 'filter:blur(10px)' : ''}" />
+        <img class="avatar avatar-lg ${p.locked ? 'blur' : ''}" src="${avatarFor(p)}" alt="" style="${p.locked ? 'filter:blur(10px)' : ''}" />
         <div>
           <div class="profile-name">${esc(p.name)}, ${p.age} ${verifiedBadge(p)}</div>
           <div class="profile-meta">${esc(p.county)} · ${esc(p.looking_for)}</div>
@@ -499,7 +516,7 @@ async function verificationScreen() {
       <div class="card card-gold" style="text-align:center">
         <div style="font-size:2.4rem">✅</div>
         <h2>You are verified</h2>
-        <p>Your badge is showing on your profile and you appear first in Discover.</p>
+        <p>Your gold badge is showing on your profile and you appear first in Discover.</p>
       </div></div>${nav('/profile')}`;
   }
 
@@ -507,7 +524,7 @@ async function verificationScreen() {
   ${topbar('Get verified')}
   <div class="screen">
     <div class="card">
-      <p style="margin-top:0">Verified profiles get a <strong>badge</strong> and appear first in Discover. It takes about two minutes.</p>
+      <p style="margin-top:0">Verified profiles get a <strong>gold check badge</strong> and appear first in Discover. It takes about two minutes.</p>
       <div class="steps">
         <div class="step"><span class="num">1</span><span class="txt">Upload your National ID or Passport</span></div>
         <div class="step"><span class="num">2</span><span class="txt">Take a selfie so we can match it to your ID</span></div>
@@ -528,7 +545,7 @@ async function verificationScreen() {
         </label>
       </div>
       <p style="font-size:.78rem;color:var(--ink-faint)">
-        Your ID is stored privately and is never shown to other users.
+        Your ID is stored privately and is never shown to other users. We keep it only to confirm your identity.
       </p>
       <button class="btn" type="submit">Submit for review</button>
     </form>
@@ -568,9 +585,11 @@ async function premiumScreen() {
       <p style="margin:0;font-size:.9rem">Unlimited chats, see who liked you, and priority placement in Discover.</p>
     </div>
 
-    ${payCard(payment, 'premium_day', '1 day', day.amount, 'day', 'Try it for a day.')}
-    ${payCard(payment, 'premium_week', '1 week', week.amount, 'week', 'Most popular.')}
-    ${payCard(payment, 'premium_month', '1 month', month.amount, 'month', 'Best value — save 17%.')}
+    <div class="plan-grid">
+      ${payCard(payment, 'premium_day', '1 day', day.amount, 'day', 'Try it for a day.')}
+      ${payCard(payment, 'premium_week', '1 week', week.amount, 'week', 'Most popular.')}
+      ${payCard(payment, 'premium_month', '1 month', month.amount, 'month', 'Best value — save 17%.')}
+    </div>
 
     <p style="text-align:center;font-size:.75rem;color:var(--ink-faint);margin-top:6px">
       Payments processed by ${esc(payment.provider)}
@@ -592,8 +611,10 @@ async function boostScreen() {
       <p style="margin:0;font-size:.9rem">A boost puts your profile at the top of Discover for everyone nearby.</p>
     </div>
 
-    ${payCard(payment, 'boost_super', 'Super Penzi', superB.amount, '1 hour', 'Top of Discover for one hour.')}
-    ${payCard(payment, 'boost_mega', 'Mega Boost', mega.amount, '3 hours', 'Top of Discover for three hours.')}
+    <div class="plan-grid two">
+      ${payCard(payment, 'boost_super', 'Super Penzi', superB.amount, '1 hour', 'Top of Discover for one hour.')}
+      ${payCard(payment, 'boost_mega', 'Mega Boost', mega.amount, '3 hours', 'Top of Discover for three hours.')}
+    </div>
 
     <p style="text-align:center;font-size:.75rem;color:var(--ink-faint);margin-top:6px">
       Payments processed by ${esc(payment.provider)}
@@ -685,7 +706,7 @@ async function privacyScreen() {
     </ul>
 
     <h3>What we do collect</h3>
-    <p>Your name, email, age, gender, county, photos, interests, your messages, and the M-Pesa number you pay from.</p>
+    <p>Your name, email, age, gender, county, photos, interests, your messages, and the M-Pesa number you pay from. That is what makes the app work.</p>
 
     <h3>Your choices</h3>
     <p>You can ask to see everything we hold about you, correct it, or delete your account and everything in it. Email us and we will do it within 30 days.</p>
@@ -816,7 +837,7 @@ function wireDiscover() {
         method: 'POST',
         body: JSON.stringify({ to_user: btn.dataset.id }),
       });
-      btn.textContent = res.matched ? "💛 It's a match!" : '💛 Liked';
+      btn.textContent = res.matched ? '💛 It\'s a match!' : '💛 Liked';
       btn.disabled = true;
       if (res.matched) toast("It's a match — check your Matches tab.");
     } catch (err) { toast(err.message); }
