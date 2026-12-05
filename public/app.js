@@ -536,6 +536,24 @@ async function verificationScreen() {
   ${nav('/profile')}`;
 }
 
+function payCard(payment, id, name, amount, period, note) {
+  return `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+        <div class="profile-name" style="font-size:1.05rem">${esc(name)}</div>
+        <div class="price-row"><span class="price">KES ${amount}</span><small>/ ${esc(period)}</small></div>
+      </div>
+      <p style="margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)">${esc(note)}</p>
+      <form class="plan-pay" data-plan="${esc(id)}">
+        <div class="field" style="margin-bottom:10px">
+          <label>${esc(payment.field_label)}</label>
+          <input name="payer_ref" inputmode="tel" placeholder="${esc(payment.field_placeholder)}" required />
+        </div>
+        <button class="btn btn-mpesa" type="submit">Pay KES ${amount} with M-Pesa</button>
+      </form>
+    </div>`;
+}
+
 async function premiumScreen() {
   const { plans, payment } = await api('/api/plans');
   const day = plans.find((p) => p.id === 'premium_day');
@@ -547,45 +565,16 @@ async function premiumScreen() {
   <div class="screen">
     <div class="card card-gold">
       <p class="headline-gold">UNBLUR ALL PROFILES — <em>See everyone clearly.</em></p>
-      <p style="margin:0;font-size:.9rem">Unlimited likes, see who liked you, and priority placement in Discover.</p>
+      <p style="margin:0;font-size:.9rem">Unlimited chats, see who liked you, and priority placement in Discover.</p>
     </div>
 
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <div>
-          <div class="price-row"><span class="price">KES ${day.amount}</span><small>/ day</small></div>
-          <small>Try it for a day</small>
-        </div>
-        <button class="btn btn-sm" data-plan="premium_day">Choose</button>
-      </div>
-      <div class="divider" style="margin:12px 0"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <div>
-          <div class="price-row"><span class="price">KES ${week.amount}</span><small>/ week</small></div>
-          <small>Cancel anytime</small>
-        </div>
-        <button class="btn btn-sm" data-plan="premium_week">Choose</button>
-      </div>
-      <div class="divider" style="margin:12px 0"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <div class="price-row"><span class="price">KES ${month.amount}</span><small>/ month</small></div>
-          <small>Best value — save 17%</small>
-        </div>
-        <button class="btn btn-sm" data-plan="premium_month">Choose</button>
-      </div>
-    </div>
+    ${payCard(payment, 'premium_day', '1 day', day.amount, 'day', 'Try it for a day.')}
+    ${payCard(payment, 'premium_week', '1 week', week.amount, 'week', 'Most popular.')}
+    ${payCard(payment, 'premium_month', '1 month', month.amount, 'month', 'Best value — save 17%.')}
 
-    <form class="card" id="mpesa-form" data-product="premium_week">
-      <h3>Pay with M-Pesa</h3>
-      <div class="field">
-        <label for="payer_ref">${esc(payment.field_label)}</label>
-        <input id="payer_ref" name="payer_ref" inputmode="tel" placeholder="${esc(payment.field_placeholder)}" required />
-      </div>
-      <p style="font-size:.82rem;margin:0 0 12px">Selected plan: <strong id="selected-plan">Premium — 1 week (KES ${week.amount})</strong></p>
-      <button class="btn btn-mpesa" type="submit">Pay with M-Pesa</button>
-      <p style="font-size:.72rem;color:var(--ink-faint);text-align:center;margin:10px 0 0">Payments processed by ${esc(payment.provider)}</p>
-    </form>
+    <p style="text-align:center;font-size:.75rem;color:var(--ink-faint);margin-top:6px">
+      Payments processed by ${esc(payment.provider)}
+    </p>
   </div>
   ${nav('/profile')}`;
 }
@@ -603,34 +592,12 @@ async function boostScreen() {
       <p style="margin:0;font-size:.9rem">A boost puts your profile at the top of Discover for everyone nearby.</p>
     </div>
 
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <div>
-          <div class="profile-name">Super Penzi</div>
-          <div class="price-row"><span class="price">KES ${superB.amount}</span><small>/ 1 hour</small></div>
-        </div>
-        <button class="btn btn-sm" data-plan="boost_super">Choose</button>
-      </div>
-      <div class="divider" style="margin:12px 0"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <div class="profile-name">Mega Boost</div>
-          <div class="price-row"><span class="price">KES ${mega.amount}</span><small>/ 3 hours</small></div>
-        </div>
-        <button class="btn btn-sm" data-plan="boost_mega">Choose</button>
-      </div>
-    </div>
+    ${payCard(payment, 'boost_super', 'Super Penzi', superB.amount, '1 hour', 'Top of Discover for one hour.')}
+    ${payCard(payment, 'boost_mega', 'Mega Boost', mega.amount, '3 hours', 'Top of Discover for three hours.')}
 
-    <form class="card" id="mpesa-form" data-product="boost_super">
-      <h3>Pay with M-Pesa</h3>
-      <div class="field">
-        <label for="payer_ref">${esc(payment.field_label)}</label>
-        <input id="payer_ref" name="payer_ref" inputmode="tel" placeholder="${esc(payment.field_placeholder)}" required />
-      </div>
-      <p style="font-size:.82rem;margin:0 0 12px">Selected: <strong id="selected-plan">Super Penzi (KES ${superB.amount})</strong></p>
-      <button class="btn btn-mpesa" type="submit">Pay with M-Pesa</button>
-      <p style="font-size:.72rem;color:var(--ink-faint);text-align:center;margin:10px 0 0">Payments processed by ${esc(payment.provider)}</p>
-    </form>
+    <p style="text-align:center;font-size:.75rem;color:var(--ink-faint);margin-top:6px">
+      Payments processed by ${esc(payment.provider)}
+    </p>
   </div>
   ${nav('/profile')}`;
 }
@@ -913,42 +880,27 @@ function wireVerification() {
 }
 
 function wirePayments() {
-  let selected = document.getElementById('mpesa-form')?.dataset.product || 'premium_week';
-
-  app.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-plan]');
-    if (!btn) return;
-    selected = btn.dataset.plan;
-    const form = document.getElementById('mpesa-form');
-    if (form) form.dataset.product = selected;
-    const label = document.getElementById('selected-plan');
-    if (label) {
-      const text = btn.closest('.card').querySelector('.price')?.textContent || '';
-      label.textContent = `${btn.closest('div').querySelector('.profile-name')?.textContent || selected.replace(/_/g, ' ')} ${text}`.trim();
-    }
-    document.getElementById('mpesa-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  });
-
-  const form = document.getElementById('mpesa-form');
-  if (!form) return;
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = form.querySelector('button[type=submit]');
-    btn.disabled = true;
-    const payerRef = form.querySelector('[name=payer_ref]').value;
-    const endpoint = selected.startsWith('boost_') ? '/api/boost/checkout' : '/api/premium/checkout';
-    try {
-      const res = await api(endpoint, {
-        method: 'POST',
-        body: JSON.stringify({ plan: selected, payer_ref: payerRef }),
-      });
-      toast(res.message || 'Payment request sent.');
-      if (res.payment_id) watchPayment(res.payment_id);
-    } catch (err) {
-      toast(err.message);
-    } finally {
-      btn.disabled = false;
-    }
+  document.querySelectorAll('.plan-pay').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector('button[type=submit]');
+      btn.disabled = true;
+      const plan = form.dataset.plan;
+      const payerRef = form.querySelector('[name=payer_ref]').value;
+      const endpoint = plan.startsWith('boost_') ? '/api/boost/checkout' : '/api/premium/checkout';
+      try {
+        const res = await api(endpoint, {
+          method: 'POST',
+          body: JSON.stringify({ plan, payer_ref: payerRef }),
+        });
+        toast(res.message || 'Payment request sent.');
+        if (res.payment_id) watchPayment(res.payment_id);
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
   });
 }
 
