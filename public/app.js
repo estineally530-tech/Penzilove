@@ -828,51 +828,69 @@ async function privacyScreen() {
   `);
 }
 
-async function termsScreen() {
-  return legalPage('Terms & Conditions', '5 December 2026', `
-    <h3>1. Accepting these terms</h3>
-    <p>By creating an account you agree to these terms. If you do not agree, do not use PenziLove.</p>
+async function termsScreen() {async function privacyScreen() {
+  return legalPage('Privacy', '5 December 2026', `
+    <h3>Your photos</h3>
+    <p>Your photos are stored on Cloudflare's servers and shown to other members on your profile. Nobody outside PenziLove can browse them. If you delete a photo or close your account, we delete it.</p>
 
-    <h3>2. Who can use it</h3>
-    <p>You must be at least 18 years old and legally able to enter into a contract. One account per person.</p>
+    <h3>Why we ask for your ID</h3>
+    <p>To check that you are a real person and that your photos are actually you. That is the only reason.</p>
+    <p>Only our verification team sees your ID and selfie. They are never shown to other members, never posted anywhere, and never sold. Once your check is done, we delete them within 30 days.</p>
+    <p>Verification is optional. You can use PenziLove without it — you just won't get the badge.</p>
 
-    <h3>3. Your account</h3>
-    <p>Keep your password private. You are responsible for activity on your account. Give accurate information — impersonating someone else is grounds for immediate removal.</p>
-
-    <h3>4. What you may not do</h3>
+    <h3>Is your data safe?</h3>
+    <p>Yes, as far as anything online can be:</p>
     <ul>
-      <li>Harass, threaten, or abuse other members.</li>
-      <li>Ask anyone for money, or run any kind of financial scam.</li>
-      <li>Post photos of anyone other than yourself.</li>
-      <li>Use the service for prostitution, trafficking, or any illegal purpose.</li>
-      <li>Impersonate another person or create a fake profile.</li>
-      <li>Scrape, copy, or resell any part of the service.</li>
+      <li>Everything travels encrypted (HTTPS).</li>
+      <li>Passwords are scrambled — even we cannot read them.</li>
+      <li>Your ID documents sit in private storage that no other user can reach.</li>
+      <li>Your email is never shown to other members.</li>
     </ul>
-    <p>We may suspend or remove any account that breaks these rules, without refund.</p>
 
-    <h3>5. Verification</h3>
-    <p>Verification is optional. It confirms you are the person in your photos. A badge is not a guarantee of anyone's character or intentions.</p>
+    <h3>What we never do</h3>
+    <ul>
+      <li>We never sell your data.</li>
+      <li>We never post your photos anywhere outside PenziLove.</li>
+      <li>We never share your ID with anyone.</li>
+      <li>We never ask for your M-Pesa PIN.</li>
+    </ul>
 
-    <h3>6. Premium and boosts</h3>
-    <p>Premium costs KES 30 per day, KES 150 per week, or KES 500 per month. Boosts cost KES 50 for one hour or KES 100 for three hours. Prices are in Kenyan shillings and include any applicable taxes. Payments are taken through Instasend via M-Pesa.</p>
-    <p>Subscriptions do not renew automatically — you buy a period, and it ends. Because access begins immediately, payments are non-refundable except where the law requires it.</p>
+    <h3>What we do collect</h3>
+    <p>Your name, email, age, gender, county, photos, interests, your messages, and the M-Pesa number you pay from. That is what makes the app work.</p>
 
-    <h3>7. Your content</h3>
-    <p>You keep ownership of your photos and messages. You give us permission to store and display them so the service can work. We may remove content that breaks these terms.</p>
+    <h3>Your choices</h3>
+    <p>You can ask to see everything we hold about you, correct it, or delete your account and everything in it. Email us and we will do it within 30 days.</p>
 
-    <h3>8. Meeting people safely</h3>
-    <p>We do not run background checks and cannot guarantee anyone's identity or intentions. Never send money. Meet in public. Tell a friend where you are going. You meet other members at your own risk.</p>
+    <h3>Talk to us</h3>
+    <p>Email <a href="mailto:penzilove58@gmail.com">penzilove58@gmail.com</a> or WhatsApp <a href="https://wa.me/254136218832">0136 218 832</a>.</p>
+  `);
+}
 
-    <h3>9. Ending your account</h3>
-    <p>You can delete your account at any time by contacting us. We may suspend or end your access if you break these terms.</p>
+async function termsScreen() {
+  return legalPage('Terms', '5 December 2026', `
+    <h3>Who can join</h3>
+    <p>You must be 18 or older. One account per person.</p>
 
-    <h3>10. Liability</h3>
-    <p>The service is provided as it is. To the extent the law allows, we are not liable for indirect losses, or for the conduct of other members.</p>
+    <h3>Be real</h3>
+    <p>Use your own photos and your real age. No fake profiles, no pretending to be someone else. If we find a fake account, we remove it.</p>
 
-    <h3>11. Governing law</h3>
-    <p>These terms are governed by the laws of Kenya, and the courts of Kenya have jurisdiction.</p>
+    <h3>Be kind</h3>
+    <p>No harassment, no threats, no abuse. No asking other members for money — that is the number one sign of a scam, and it gets you removed immediately. No nudity sent without consent. No illegal activity of any kind.</p>
 
-    <h3>12. Contact</h3>
+    <h3>Premium and boosts</h3>
+    <p>Premium is KES 30 for a day, KES 150 for a week, or KES 500 for a month. Boosts are KES 50 for one hour or KES 100 for three hours. You pay with M-Pesa through Instasend.</p>
+    <p>Nothing renews on its own. You buy a period, it runs out, and that is it. Because you get access straight away, we do not refund a period you have already started.</p>
+
+    <h3>Meeting people</h3>
+    <p>We check IDs for verified members, but we cannot promise anyone is who they say they are or that they mean well. Never send money. Meet in public. Tell a friend where you are going. You meet people at your own risk.</p>
+
+    <h3>Your content</h3>
+    <p>Your photos and messages stay yours. You let us store and show them so the app can work. We can remove anything that breaks these rules.</p>
+
+    <h3>Getting removed</h3>
+    <p>Break these rules and we can suspend or close your account, with no refund. You can close your own account any time by asking us.</p>
+
+    <h3>Talk to us</h3>
     <p>Email <a href="mailto:penzilove58@gmail.com">penzilove58@gmail.com</a> or WhatsApp <a href="https://wa.me/254136218832">0136 218 832</a>.</p>
   `);
 }
