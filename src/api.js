@@ -351,6 +351,25 @@ async function postMessage(request, env, url, matchId) {
   const user = await requireUser(request, env);
   const { match } = await loadMatch(env, matchId, user.id);
   if (match.unmatched) return fail('This conversation has ended', 409);
+    // Free members get 2 chats a day. Replying in a chat you already started today is free.
+  if (!isPremium(user)) {
+    const alreadyToday = await env.DB.prepare(
+      `SELECT 1 AS x FROM messages
+       WHERE sender_id = ? AND match_id = ? AND date(created_at) = date('now') LIMIT 1`
+    ).bind(user.id, matchId).first();
+
+    if (!alreadyToday) {
+      const started = await env.DB.prepare(
+        `SELECT COUNT(DISTINCT match_id) AS n FROM messages
+         WHERE sender_id = ? AND date(created_at) = date('now')`
+      ).bind(user.id).first();
+
+      if ((started?.n || 0) >= 2) {
+        return fail('Free members get 2 chats a day. Go Premium for unlimited chats.', 402);
+      }
+    }
+  }
+
 
   const body = await request.json().catch(() => ({}));
   const text = (body.body || '').toString().trim();
