@@ -59,6 +59,7 @@ export async function handleApi(request, env, url) {
     route('POST', /^\/api\/boost\/checkout$/, boostCheckout),
     route('POST', /^\/api\/payments\/webhook$/, paymentWebhook),
     route('GET',  /^\/api\/payments\/([^/]+)$/, paymentStatus),
+    route('POST', /^\/api\/support$/, handleSupport),
 
     route('GET',  /^\/api\/config$/, siteConfig),
     route('POST', /^\/api\/photos$/, uploadPhoto),
