@@ -118,6 +118,9 @@ export function publicProfile(row, { locked = false } = {}) {
     locked,
   };
 }
+// Launch promo — everyone is Premium until this date.
+const FREE_UNTIL = new Date('2026-12-20T23:59:59Z').getTime();
+
 
 export function selfProfile(row) {
   const photos = parseJson(row.photos, []);
@@ -151,6 +154,8 @@ export function selfProfile(row) {
     premium_until: row.premium_until,
     boost_until: row.boost_until,
     blue_tick: !!row.blue_tick,
+        promo_premium: Date.now() < FREE_UNTIL,
+
     profile_completion: pct,
   };
 }
