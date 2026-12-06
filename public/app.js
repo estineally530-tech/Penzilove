@@ -168,7 +168,8 @@ async function signupScreen() {
 
   return `
   ${topbar('Create your account')}
-  <div class="screen">
+    <div class="screen" style="padding-bottom:140px">
+
     <form id="signup-form" class="card">
       <div class="field">
         <label for="name">Name</label>
