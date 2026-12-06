@@ -1,10 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "penzi",
+  "name": "penzilove",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
 
-  // Static frontend in ./public, API handled by the Worker on /api/*
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -12,18 +11,21 @@
     "run_worker_first": ["/api/*"]
   },
 
-  // Replace database_id with the value printed by `npm run db:create`
   "d1_databases": [
-
-{
+    {
       "binding": "DB",
       "database_name": "penzi-db",
       "database_id": "463a24d3-25ab-49db-a9df-4d21120ec2fa"
     }
   ],
 
+  "r2_buckets": [
+    {
+      "binding": "PHOTOS",
+      "bucket_name": "penzilove-photos"
+    }
+  ],
 
-  // Polls pending Instasend payments every 2 minutes as a fallback to the webhook.
   "triggers": {
     "crons": ["*/2 * * * *"]
   },
@@ -34,7 +36,7 @@
 
   "vars": {
     "APP_NAME": "Penzi",
-    "APP_URL": "http://localhost:8787",
-    "SUPPORT_EMAIL": "support@example.com"
+    "APP_URL": "https://penzilove.estineally530.workers.dev",
+    "SUPPORT_EMAIL": "penzilove58@gmail.com"
   }
 }
