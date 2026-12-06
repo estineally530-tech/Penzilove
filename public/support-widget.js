@@ -56,6 +56,12 @@
       box-shadow:0 10px 24px -12px rgba(18,140,126,.9);
     }
     #pz-wa.show{display:block}
+    #pz-quick{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 10px}
+    #pz-quick:empty{display:none}
+    .pz-chip{padding:9px 14px;border-radius:999px;border:1px solid #e9d5ff;background:#fff;
+      color:#6b21a8;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;
+      transition:all .15s ease}
+    .pz-chip:hover{background:#f3e8ff;border-color:#a855f7}
     #pz-form{display:flex;gap:8px;padding:10px 12px 14px}
     #pz-in{
       flex:1;padding:12px 16px;border:1.5px solid #e9d5ff;border-radius:999px;
@@ -93,6 +99,7 @@
     </div>
     <div id="pz-body"></div>
     <a id="pz-wa" href="https://wa.me/${WA}" target="_blank" rel="noopener">Continue on WhatsApp</a>
+    <div id="pz-quick"></div>
     <form id="pz-form">
       <input id="pz-in" placeholder="Type a message…" autocomplete="off" />
       <button id="pz-send" type="submit" aria-label="Send">➤</button>
@@ -105,6 +112,7 @@
   const form = panel.querySelector('#pz-form');
   const input = panel.querySelector('#pz-in');
   const waLink = panel.querySelector('#pz-wa');
+  const quick = panel.querySelector('#pz-quick');
 
   const history = [];
   let started = false;
@@ -115,6 +123,17 @@
     el.textContent = text;
     body.appendChild(el);
     body.scrollTop = body.scrollHeight;
+  }
+
+  function quickReplies(list) {
+    quick.innerHTML = '';
+    list.forEach((label) => {
+      const b = document.createElement('button');
+      b.className = 'pz-chip';
+      b.textContent = label;
+      b.onclick = () => { quick.innerHTML = ''; send(label); };
+      quick.appendChild(b);
+    });
   }
 
   async function send(text) {
@@ -130,6 +149,8 @@
       const data = await res.json();
       bubble(data.reply, 'pz-bot');
       history.push({ role: 'assistant', content: data.reply });
+
+      if (!data.escalate) quickReplies(['Talk to a human']);
 
       if (data.escalate) {
         const summary = history
@@ -150,6 +171,7 @@
     if (panel.classList.contains('open') && !started) {
       started = true;
       bubble('Hi love 💜 I am Penzi. What do you need help with today?', 'pz-bot');
+      quickReplies(['Premium upgrade issue', 'Help me find my Penzi', 'Talk to a human']);
       input.focus();
     }
   };
