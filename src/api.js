@@ -1,3 +1,4 @@
+
 import {
   json, fail, uid, hashPassword, verifyPassword, sha256Hex,
   createSession, sessionCookie, clearCookie, currentUser, requireUser,
@@ -238,7 +239,7 @@ async function updateMe(request, env) {
 }
 
 // ---------------------------------------------------------------------------
-// Mia / Mike onboarding bot
+// Mia / Mike onboarding bot — CEO approved lines, do not change
 // ---------------------------------------------------------------------------
 const BOT = {
   start: {
@@ -247,8 +248,7 @@ const BOT = {
   },
   questions: [
     { key: 'type', male: 'Sawa bro. Type gani unataka? Mrefu? Mfupi? Slim? Thick? Funny? Mpoa wa vibes?', female: 'Sawa love. Type gani unataka? Mrefu? Mfupi? Slim? Thick? Funny? Boy wa vibes?' },
-    { key: 'area', male: 'Sawa. Umesema uko {county}. Area gani unataka mpoa atoke? Umoja? Roysambu? Kayole? Westi?', female: 'Sawa. Umesema uko {county}. Area gani unataka boy atoke? Umoja? Roysambu? Kayole? Westi?' },
-    { key: 'area_pref', male: 'Sawa. Mpoa wa hizo area ama unaprefer wa wapi?', female: 'Sawa. Boy wa hizo area ama unaprefer wa wapi?' },
+    { key: 'area', male: 'Sawa. Umesema uko {county}. Area gani unataka mpoa atoke?', female: 'Sawa. Umesema uko {county}. Area gani unataka boy atoke?' },
     { key: 'skin', male: 'Light skin ama dark skin? Ama any inakubamba?', female: 'Light skin ama dark skin? Ama any inakubamba?' },
     { key: 'tribe', male: 'Tribe ina matter kwako ama any tribe iko sawa?', female: 'Tribe ina matter kwako ama any tribe iko sawa?' },
     { key: 'hair', male: 'Sawa bro. Last one. Hairstyle ya dem humatter kwako? Like kunyoa, dredz na kusuka? Ama any iko sawa?', female: 'Sawa love. Last one. Hair style ya jamaa ina matter kwako? Kuna wa dredi, bald na trimmed hair. Na beard? Unapenda clean shaven, beard kidogo, ama big beard?' },
@@ -332,6 +332,9 @@ async function postOnboarding(request, env) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Discover / likes / matches
+// ---------------------------------------------------------------------------
 async function discover(request, env) {
   const user = await requireUser(request, env);
   const rows = await env.DB.prepare(
@@ -404,6 +407,9 @@ async function listMatches(request, env) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Chat
+// ---------------------------------------------------------------------------
 async function loadMatch(env, matchId, userId) {
   const m = await env.DB.prepare('SELECT * FROM matches WHERE id = ?').bind(matchId).first();
   if (!m) throw Object.assign(new Error('Conversation not found'), { status: 404 });
@@ -510,6 +516,9 @@ async function unmatch(request, env, url, matchId) {
   return json({ ok: true });
 }
 
+// ---------------------------------------------------------------------------
+// Coach
+// ---------------------------------------------------------------------------
 async function coach(request, env) {
   const user = await requireUser(request, env);
   const today = new Date().toISOString().slice(0, 10);
@@ -549,6 +558,9 @@ async function coach(request, env) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Verification
+// ---------------------------------------------------------------------------
 async function submitVerification(request, env) {
   const user = await requireUser(request, env);
   const form = await request.formData();
@@ -583,6 +595,9 @@ async function verificationStatus(request, env) {
   return json({ status: user.verification_status });
 }
 
+// ---------------------------------------------------------------------------
+// Premium / boosts / M-Pesa
+// ---------------------------------------------------------------------------
 async function plans(request, env) {
   return json({
     plans: Object.entries(PLANS).map(([id, p]) => ({ id, ...p })),
@@ -684,6 +699,9 @@ async function paymentWebhook(request, env) {
   return json({ ok: true, ignored: true });
 }
 
+// ---------------------------------------------------------------------------
+// Config / photos
+// ---------------------------------------------------------------------------
 async function siteConfig(request, env) {
   return json({
     app_name: env.APP_NAME || 'Penzi',
@@ -694,8 +712,8 @@ async function siteConfig(request, env) {
 
 async function uploadPhoto(request, env) {
   const user = await requireUser(request, env);
-  const form = await request.formData();
   if (!env.PHOTOS) return fail('Photo storage is not enabled on this account yet.', 503);
+  const form = await request.formData();
   const file = form.get('photo');
   if (!file || typeof file !== 'object' || file.size === 0) return fail('No photo uploaded');
   if (file.size > 8 * 1024 * 1024) return fail('Photo must be under 8 MB');
@@ -729,6 +747,10 @@ async function servePhoto(request, env, url, key) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Utilities
+// ---------------------------------------------------------------------------
+// Launch promo — everyone gets Premium until this date.
 const FREE_UNTIL = new Date('2026-12-20T23:59:59Z').getTime();
 
 function isPremium(user) {
@@ -737,7 +759,6 @@ function isPremium(user) {
   if (!user.premium_until) return true;
   return new Date(user.premium_until).getTime() > Date.now();
 }
-
 
 function extOf(mime) {
   const map = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/heic': '.heic' };
