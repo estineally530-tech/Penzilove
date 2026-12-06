@@ -215,22 +215,27 @@ async function signupScreen() {
       </div>
 
       <div class="field">
-        <label>Live selfie — this earns your blue tick</label>
-        <label class="upload">🤳 Take a selfie now
-          <input type="file" name="selfie" accept="image/*" capture="user" required />
-        </label>
+        <label>Live selfie — this becomes your profile photo</label>
+        <button type="button" class="btn btn-ghost" id="selfie-start">📷 Open camera</button>
+        <div id="selfie-camera" style="display:none;margin-top:10px">
+          <video id="selfie-video" autoplay playsinline muted style="width:100%;border-radius:14px;background:#000"></video>
+          <div style="height:10px"></div>
+          <button type="button" class="btn" id="selfie-capture">Take photo</button>
+        </div>
+        <img id="selfie-preview" alt="" style="display:none;width:100%;border-radius:14px;margin-top:10px" />
+        <input type="file" name="selfie" id="selfie-input" accept="image/*" style="display:none" />
         <div class="hint">No gallery uploads. This is how we keep scammers out.</div>
       </div>
 
       <div class="field">
-        <label>Photos (up to 3) — your face must be visible</label>
+        <label>More photos (up to 3) — your face must be visible</label>
         <div class="grid-2">
           <label class="upload">Photo 1<input type="file" name="photo1" accept="image/*" /></label>
           <label class="upload">Photo 2<input type="file" name="photo2" accept="image/*" /></label>
         </div>
         <div style="height:10px"></div>
         <label class="upload">Photo 3<input type="file" name="photo3" accept="image/*" /></label>
-        <div class="hint">No group photos, no sunglasses, no filters. Your face, clearly.</div>
+        <div class="hint">Your face must be clear in every photo, so we can compare it to your selfie.</div>
       </div>
 
       <div class="divider"></div>
@@ -567,7 +572,6 @@ async function verificationScreen() {
   </div>
   ${nav('/profile')}`;
 }
-
 function payCard(payment, id, name, amount, period, note) {
   return `
     <div class="card">
@@ -698,7 +702,7 @@ function legalPage(title, updated, body) {
 async function privacyScreen() {
   return legalPage('Privacy', '5 December 2026', `
     <h3>Your photos</h3>
-    <p>Your photos are stored on Cloudflare's servers and shown to other members on your profile. Nobody outside PenziLove can browse them. If you delete a photo or close your account, we delete it.</p>
+    <p>Your selfie and photos are stored on Cloudflare's servers and shown to other members on your profile. Nobody outside PenziLove can browse them. If you delete a photo or close your account, we delete it.</p>
 
     <h3>Why we ask for your ID</h3>
     <p>To check that you are a real person and that your photos are actually you. That is the only reason.</p>
@@ -722,9 +726,6 @@ async function privacyScreen() {
       <li>We never ask for your M-Pesa PIN.</li>
     </ul>
 
-    <h3>What we do collect</h3>
-    <p>Your name, email, age, gender, county, photos, interests, your messages, and the M-Pesa number you pay from. That is what makes the app work.</p>
-
     <h3>Your choices</h3>
     <p>You can ask to see everything we hold about you, correct it, or delete your account and everything in it. Email us and we will do it within 30 days.</p>
 
@@ -739,7 +740,7 @@ async function termsScreen() {
     <p>You must be 18 or older. One account per person.</p>
 
     <h3>Be real</h3>
-    <p>Use your own photos and your real age. No fake profiles, no pretending to be someone else. If we find a fake account, we remove it.</p>
+    <p>Your profile photo must be a live selfie taken in the app. No photos of anyone else, no fake profiles. If we find a fake account, we remove it.</p>
 
     <h3>Be kind</h3>
     <p>No harassment, no threats, no abuse. No asking other members for money — that is the number one sign of a scam, and it gets you removed immediately. No nudity sent without consent. No illegal activity of any kind.</p>
@@ -830,7 +831,7 @@ function wireLanding() {
     let target = new Date(now.getFullYear(), 11, 20);
     if (target < now) target = new Date(now.getFullYear() + 1, 11, 20);
     const days = Math.max(0, Math.ceil((target - now) / 86400000));
-    bar.innerHTML = `<span class="spark">✦</span> <strong>FREE until 20th Dec</strong> <span>—</span> <span class="pill-white">${days} days left</span>`;
+    bar.innerHTML = `<span>✦</span> <strong>FREE until 20th Dec</strong> <span>—</span> <span class="pill-white">${days} days left</span>`;
   }
 
   app.addEventListener('click', (e) => {
@@ -842,6 +843,43 @@ function wireLanding() {
 }
 
 function wireSignup() {
+  const startBtn = document.getElementById('selfie-start');
+  const captureBtn = document.getElementById('selfie-capture');
+  const video = document.getElementById('selfie-video');
+  const cameraBox = document.getElementById('selfie-camera');
+  const preview = document.getElementById('selfie-preview');
+  const selfieInput = document.getElementById('selfie-input');
+  let stream = null;
+
+  startBtn?.addEventListener('click', async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      video.srcObject = stream;
+      cameraBox.style.display = 'block';
+      startBtn.style.display = 'none';
+    } catch {
+      toast('Camera not available — upload a photo instead.');
+      selfieInput.style.display = 'block';
+    }
+  });
+
+  captureBtn?.addEventListener('click', () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => {
+      const dt = new DataTransfer();
+      dt.items.add(new File([blob], 'selfie.jpg', { type: 'image/jpeg' }));
+      selfieInput.files = dt.files;
+      preview.src = URL.createObjectURL(blob);
+      preview.style.display = 'block';
+      cameraBox.style.display = 'none';
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      toast('Selfie captured ✓');
+    }, 'image/jpeg', 0.9);
+  });
+
   const form = document.getElementById('signup-form');
   const chips = document.getElementById('interest-chips');
 
@@ -860,6 +898,10 @@ function wireSignup() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!selfieInput.files.length) {
+      toast('Take your selfie first — tap "Open camera".');
+      return;
+    }
     const btn = form.querySelector('button[type=submit]');
     btn.disabled = true;
     btn.textContent = 'Creating…';
