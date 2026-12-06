@@ -1,3 +1,4 @@
+
 // Penzi — single-page frontend. Vanilla JS, no build step.
 
 const app = document.getElementById('app');
@@ -283,7 +284,6 @@ async function verifiedScreen() {
     </div>
   </div>`;
 }
-
 async function discoverScreen() {
   const { profiles, premium } = await api('/api/discover');
 
@@ -316,9 +316,11 @@ async function discoverScreen() {
     </article>`).join('');
 
   return `
-  ${topbar('Discover', premium
-    ? '<span class="pill pill-gold">Premium</span>'
-    : '<a class="btn btn-gold btn-sm" href="#/premium">Go Premium</a>')}
+  ${topbar('Discover', `
+    <a class="btn btn-ghost btn-sm" href="#/verify" title="Get verified" style="margin-right:6px">🛡️</a>
+    <a class="btn btn-ghost btn-sm" href="#/boost" title="Boosts" style="margin-right:8px">🚀</a>
+    ${premium ? '<span class="pill pill-gold">Premium</span>' : '<a class="btn btn-gold btn-sm" href="#/premium">Go Premium</a>'}
+  `)}
   <div class="screen">
     ${!premium ? `<div class="card card-gold">
       <p class="headline-gold">See who is really there — <em>unblur every profile.</em></p>
@@ -414,8 +416,9 @@ async function chatScreen(matchId) {
       <span><strong>Stay safe:</strong> Never send money. Meet in public. Tell a friend.</span>
     </div>
 
-    ${data.nudge ? `<div class="safety-banner" style="background:#fff7e6;border-color:#ffe9b8;color:#6b4e12">
-      <span>💛</span><span><strong>You're vibing!</strong> Remember, meet in public first.</span>
+    ${data.nudge ? `<div class="safety-banner" style="background:#fff7e6">
+      <span>✨</span>
+      <span><strong>You're vibing!</strong> Remember, meet in public first.</span>
     </div>` : ''}
 
     <div class="messages" id="messages">${bubbles || '<div class="empty"><p>Say hello 👋</p></div>'}</div>
@@ -671,15 +674,6 @@ async function profileScreen() {
     </div>` : ''}
 
     <div class="card">
-      <h3 style="margin-top:0">Account</h3>
-      <a class="btn btn-ghost" href="#/verify" style="margin-bottom:10px">
-        ${verified ? '✅ Verified' : u.verification_status === 'pending' ? '⏳ Verification under review' : '🛡️ Get verified'}
-      </a>
-      <a class="btn btn-ghost" href="#/premium" style="margin-bottom:10px">⭐ Premium</a>
-      <a class="btn btn-ghost" href="#/boost">🚀 Boosts</a>
-    </div>
-
-    <div class="card">
       <h3 style="margin-top:0">Safety</h3>
       <p style="margin:0;font-size:.88rem">Never send money. Meet in public. Tell a friend. Report anything that feels wrong.</p>
     </div>
@@ -916,7 +910,7 @@ function wireDiscover() {
         method: 'POST',
         body: JSON.stringify({ to_user: btn.dataset.id }),
       });
-      btn.textContent = res.matched ? "💛 It's a match!" : '💛 Liked';
+      btn.textContent = res.matched ? '💛 It\'s a match!' : '💛 Liked';
       btn.disabled = true;
       if (res.matched) toast("It's a match — check your Matches tab.");
     } catch (err) { toast(err.message); }
