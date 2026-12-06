@@ -773,8 +773,9 @@ async function onboardingScreen() {
   ).join('');
 
   return `
-  ${topbar('Coach ' + data.coach)}
-  <div class="screen">
+   ${topbar('Coach ' + data.coach)}
+  <div class="screen" style="padding-bottom:140px">
+
     <div class="card" style="padding:22px">
       <div class="chat-stack">${bubbles}</div>
       ${data.completed ? `
