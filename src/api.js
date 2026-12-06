@@ -729,11 +729,15 @@ async function servePhoto(request, env, url, key) {
   });
 }
 
+const FREE_UNTIL = new Date('2026-12-20T23:59:59Z').getTime();
+
 function isPremium(user) {
+  if (Date.now() < FREE_UNTIL) return true;
   if (!user.is_premium) return false;
   if (!user.premium_until) return true;
   return new Date(user.premium_until).getTime() > Date.now();
 }
+
 
 function extOf(mime) {
   const map = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/heic': '.heic' };
