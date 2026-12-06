@@ -657,7 +657,12 @@ async function profileScreen() {
       </div>
       <div class="profile-meta">${esc(u.county)} · Looking for ${esc(u.looking_for)}</div>
       <div style="height:12px"></div>
-      ${u.is_premium ? '<span class="pill pill-gold">Premium</span>' : '<span class="pill pill-rose">Free plan</span>'}
+            ${u.is_premium
+        ? '<span class="pill pill-gold">Premium</span>'
+        : u.promo_premium
+          ? '<span class="pill pill-gold">Premium — free until 20 Dec</span>'
+          : '<span class="pill pill-rose">Free plan</span>'}
+
       ${verified ? '<span class="pill pill-green">Verified</span>' : ''}
       ${u.blue_tick ? '<span class="pill pill-rose">Blue tick</span>' : ''}
     </div>
