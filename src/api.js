@@ -99,7 +99,16 @@ async function signup(request, env) {
   const { hash, salt } = await hashPassword(password);
   const userId = uid('u_');
 
-  const photoKeys = [];
+  let selfieKey = null;
+  const selfie = form.get('selfie');
+  if (selfie && typeof selfie === 'object' && selfie.size > 0 && env.PHOTOS) {
+    selfieKey = `photos/${userId}/${uid()}${extOf(selfie.type)}`;
+    await env.PHOTOS.put(selfieKey, await selfie.arrayBuffer(), {
+      httpMetadata: { contentType: selfie.type || 'image/jpeg' },
+    });
+  }
+
+  const photoKeys = selfieKey ? [selfieKey] : [];
   for (const field of ['photo1', 'photo2', 'photo3']) {
     const file = form.get(field);
     if (file && typeof file === 'object' && file.size > 0) {
@@ -111,15 +120,6 @@ async function signup(request, env) {
       });
       photoKeys.push(key);
     }
-  }
-
-  let selfieKey = null;
-  const selfie = form.get('selfie');
-  if (selfie && typeof selfie === 'object' && selfie.size > 0 && env.PHOTOS) {
-    selfieKey = `selfies/${userId}/${uid()}${extOf(selfie.type)}`;
-    await env.PHOTOS.put(selfieKey, await selfie.arrayBuffer(), {
-      httpMetadata: { contentType: selfie.type || 'image/jpeg' },
-    });
   }
 
   await env.DB.prepare(
@@ -238,7 +238,7 @@ async function updateMe(request, env) {
 }
 
 // ---------------------------------------------------------------------------
-// Mia / Mike onboarding bot — CEO approved lines, do not change
+// Mia / Mike onboarding bot
 // ---------------------------------------------------------------------------
 const BOT = {
   start: {
@@ -247,11 +247,10 @@ const BOT = {
   },
   questions: [
     { key: 'type', male: 'Sawa bro. Type gani unataka? Mrefu? Mfupi? Slim? Thick? Funny? Mpoa wa vibes?', female: 'Sawa love. Type gani unataka? Mrefu? Mfupi? Slim? Thick? Funny? Boy wa vibes?' },
-    { key: 'area', male: 'Sawa. Area gani unataka mpoa atoke? Umoja? Roysambu? Kayole? Westi? Uko wapi?', female: 'Sawa. Area gani unataka boy atoke? Umoja? Roysambu? Kayole? Westi? Uko wapi?' },
+    { key: 'area', male: 'Sawa. Umesema uko {county}. Area gani unataka mpoa atoke? Umoja? Roysambu? Kayole? Westi?', female: 'Sawa. Umesema uko {county}. Area gani unataka boy atoke? Umoja? Roysambu? Kayole? Westi?' },
     { key: 'area_pref', male: 'Sawa. Mpoa wa hizo area ama unaprefer wa wapi?', female: 'Sawa. Boy wa hizo area ama unaprefer wa wapi?' },
     { key: 'skin', male: 'Light skin ama dark skin? Ama any inakubamba?', female: 'Light skin ama dark skin? Ama any inakubamba?' },
     { key: 'tribe', male: 'Tribe ina matter kwako ama any tribe iko sawa?', female: 'Tribe ina matter kwako ama any tribe iko sawa?' },
-    { key: 'intent', male: 'Unatafuta partner ama casual? Unataka serious ama just vibes?', female: 'Unatafuta partner ama casual? Unataka serious ama just vibes?' },
     { key: 'hair', male: 'Sawa bro. Last one. Hairstyle ya dem humatter kwako? Like kunyoa, dredz na kusuka? Ama any iko sawa?', female: 'Sawa love. Last one. Hair style ya jamaa ina matter kwako? Kuna wa dredi, bald na trimmed hair. Na beard? Unapenda clean shaven, beard kidogo, ama big beard?' },
   ],
   after: 'Sawa. Wacha nione your matches you choose.',
@@ -260,17 +259,21 @@ const BOT = {
 };
 
 const coachFor = (user) => (user.gender === 'male' ? 'Mike' : 'Mia');
-const lineFor = (obj, user) => (user.gender === 'male' ? obj.male : obj.female);
+const lineFor = (obj, user) => {
+  const raw = user.gender === 'male' ? obj.male : obj.female;
+  return raw.replace('{county}', user.county || '');
+};
 
 function botTranscript(user, step, answers) {
+  const Q = BOT.questions.length;
   const t = [{ from: 'bot', text: lineFor(BOT.start, user) }];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < Q; i++) {
     if (step < i + 1) break;
     t.push({ from: 'bot', text: lineFor(BOT.questions[i], user) });
     const a = answers[BOT.questions[i].key];
     if (a) t.push({ from: 'user', text: a });
   }
-  if (step >= 8) {
+  if (step >= Q + 1) {
     t.push({ from: 'bot', text: BOT.after });
     t.push({ from: 'bot', text: BOT.lookNow });
   }
@@ -302,12 +305,13 @@ async function postOnboarding(request, env) {
   const answers = parseJson(row?.answers || '{}', {});
   let completed = !!row?.completed;
 
+  const Q = BOT.questions.length;
   if (step === 0) {
     step = 1;
-  } else if (step >= 1 && step <= 7) {
+  } else if (step >= 1 && step <= Q) {
     answers[BOT.questions[step - 1].key] = answer;
     step += 1;
-  } else if (step === 8) {
+  } else if (step === Q + 1) {
     completed = true;
   }
 
@@ -327,9 +331,7 @@ async function postOnboarding(request, env) {
     transcript: botTranscript(user, step, answers),
   });
 }
-// ---------------------------------------------------------------------------
-// Discover / likes / matches
-// ---------------------------------------------------------------------------
+
 async function discover(request, env) {
   const user = await requireUser(request, env);
   const rows = await env.DB.prepare(
@@ -402,9 +404,6 @@ async function listMatches(request, env) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Chat
-// ---------------------------------------------------------------------------
 async function loadMatch(env, matchId, userId) {
   const m = await env.DB.prepare('SELECT * FROM matches WHERE id = ?').bind(matchId).first();
   if (!m) throw Object.assign(new Error('Conversation not found'), { status: 404 });
@@ -446,7 +445,6 @@ async function postMessage(request, env, url, matchId) {
   const { match } = await loadMatch(env, matchId, user.id);
   if (match.unmatched) return fail('This conversation has ended', 409);
 
-  // Free members get 2 chats a day. Replying in a chat you already started today is free.
   if (!isPremium(user)) {
     const alreadyToday = await env.DB.prepare(
       `SELECT 1 AS x FROM messages
@@ -470,7 +468,6 @@ async function postMessage(request, env, url, matchId) {
   const kind = ['text', 'photo', 'voice'].includes(body.kind) ? body.kind : 'text';
   if (!text) return fail('Message is empty');
 
-  // Keep the conversation inside PenziLove.
   const digits = text.replace(/[^\d]/g, '');
   if (/(254|0)(7\d{8}|1\d{8})/.test(digits)) {
     return fail("For your safety, keep chatting here. Don't share numbers until you meet in public.", 422);
@@ -513,9 +510,6 @@ async function unmatch(request, env, url, matchId) {
   return json({ ok: true });
 }
 
-// ---------------------------------------------------------------------------
-// Coach
-// ---------------------------------------------------------------------------
 async function coach(request, env) {
   const user = await requireUser(request, env);
   const today = new Date().toISOString().slice(0, 10);
@@ -555,9 +549,6 @@ async function coach(request, env) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Verification
-// ---------------------------------------------------------------------------
 async function submitVerification(request, env) {
   const user = await requireUser(request, env);
   const form = await request.formData();
@@ -592,9 +583,6 @@ async function verificationStatus(request, env) {
   return json({ status: user.verification_status });
 }
 
-// ---------------------------------------------------------------------------
-// Premium / boosts / payments
-// ---------------------------------------------------------------------------
 async function plans(request, env) {
   return json({
     plans: Object.entries(PLANS).map(([id, p]) => ({ id, ...p })),
@@ -696,9 +684,6 @@ async function paymentWebhook(request, env) {
   return json({ ok: true, ignored: true });
 }
 
-// ---------------------------------------------------------------------------
-// Config / photos
-// ---------------------------------------------------------------------------
 async function siteConfig(request, env) {
   return json({
     app_name: env.APP_NAME || 'Penzi',
@@ -744,9 +729,6 @@ async function servePhoto(request, env, url, key) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Utilities
-// ---------------------------------------------------------------------------
 function isPremium(user) {
   if (!user.is_premium) return false;
   if (!user.premium_until) return true;
