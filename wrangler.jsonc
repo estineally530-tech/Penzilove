@@ -19,15 +19,16 @@
     }
   ],
 
-  "r2_buckets": [   "ai": {
-    "binding": "AI"
-  },
-
+  "r2_buckets": [
     {
       "binding": "PHOTOS",
       "bucket_name": "penzilove-photos"
     }
   ],
+
+  "ai": {
+    "binding": "AI"
+  },
 
   "triggers": {
     "crons": ["*/2 * * * *"]
