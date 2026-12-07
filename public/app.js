@@ -35,9 +35,12 @@ async function api(path, opts = {}) {
 }
 
 function avatarFor(profile, size = 240) {
-  if (profile.photos && profile.photos.length && !profile.locked) {
-    return `/api/photos/${encodeURIComponent(profile.photos[0])}`;
+    if (profile.photos && profile.photos.length && !profile.locked) {
+    const first = profile.photos[0];
+    if (first.startsWith('/')) return first;
+    return `/api/photos/${encodeURIComponent(first)}`;
   }
+
   const seed = profile.name || profile.id || 'Penzi';
   let h = 0;
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) % 360;
