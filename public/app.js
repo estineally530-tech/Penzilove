@@ -832,14 +832,15 @@ function afterRender(path, params) {
 }
 
 function wireLanding() {
-  const bar = document.getElementById('promo-bar');
-  if (bar) {
+   const daysEl = document.getElementById('promo-days');
+  if (daysEl) {
     const now = new Date();
     let target = new Date(now.getFullYear(), 11, 20);
     if (target < now) target = new Date(now.getFullYear() + 1, 11, 20);
     const days = Math.max(0, Math.ceil((target - now) / 86400000));
-    bar.innerHTML = `<span>✦</span> <strong>FREE until 20th Dec</strong> <span>—</span> <span class="pill-white">${days} days left</span>`;
+    daysEl.textContent = `${days} days left`;
   }
+
 
   app.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-scroll]');
