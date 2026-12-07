@@ -11,6 +11,17 @@ const COUNTIES = [
   'Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Thika', 'Machakos',
   'Nyeri', 'Meru', 'Kakamega', 'Kitale', 'Garissa', 'Malindi', 'Kericho', 'Naivasha',
 ];
+const DEMO_TOWNS = {
+  demo_wanjiru: 'Juja',
+  demo_achieng: 'Kisumu CBD',
+  demo_brian: 'Roysambu',
+  demo_njeri: 'Nakuru Town',
+  demo_amina: 'Nyali',
+  demo_faith: 'Eldoret Town',
+  demo_otieno: 'Kondele',
+  demo_kiptoo: 'Langas',
+};
+
 
 const PLANS = {
   premium_day:   { label: 'Premium — 1 day',   amount: 30,  days: 1 },
@@ -60,6 +71,7 @@ export async function handleApi(request, env, url) {
     route('POST', /^\/api\/payments\/webhook$/, paymentWebhook),
     route('GET',  /^\/api\/payments\/([^/]+)$/, paymentStatus),
     route('POST', /^\/api\/support$/, handleSupport),
+    route('GET',  /^\/api\/featured$/, featured),
 
     route('GET',  /^\/api\/config$/, siteConfig),
     route('POST', /^\/api\/photos$/, uploadPhoto),
@@ -704,6 +716,28 @@ async function paymentWebhook(request, env) {
 // ---------------------------------------------------------------------------
 // Config / photos
 // ---------------------------------------------------------------------------
+async function featured(request, env) {
+  const rows = await env.DB.prepare(
+    `SELECT * FROM users WHERE is_demo = 1
+     ORDER BY (verification_status = 'verified') DESC, created_at DESC LIMIT 6`
+  ).all();
+
+  const profiles = rows.results.map((r) => ({
+    id: r.id,
+    name: r.name,
+    age: r.age,
+    gender: r.gender,
+    county: r.county,
+    town: DEMO_TOWNS[r.id] || r.county,
+    verified: r.verification_status === 'verified',
+    online: true,
+    photo: parseJson(r.photos, [])[0] || null,
+  }));
+
+  return json({ profiles });
+}
+
+
 async function siteConfig(request, env) {
   return json({
     app_name: env.APP_NAME || 'Penzi',
