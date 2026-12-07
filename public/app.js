@@ -862,10 +862,11 @@ function wireLanding() {
         const joined = !!state.user;
         grid.innerHTML = (data.profiles || []).map((p) => `
           <article class="wcard" data-name="${esc(p.name)}" data-gender="${esc(p.gender)}">
-            <div class="wphoto ${joined ? 'clear' : ''}">
+                        <div class="wphoto ${joined ? 'clear' : ''}">
               ${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" />` : ''}
-              ${joined ? '' : '<div class="wjoin">Join FREE to see</div>'}
+              ${joined ? '' : '<div class="faceblur"></div><div class="wjoin">Join FREE to see</div>'}
             </div>
+
             <div class="wmeta">
               <div class="wname">${esc(p.name)}, ${p.age} ${p.verified ? '<span class="wtick">✓</span>' : ''}</div>
               <div class="wloc">${esc(p.town)} · ${esc(p.county)}</div>
