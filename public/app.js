@@ -703,9 +703,7 @@ function legalPage(title, updated, body) {
       <p style="font-size:.8rem;color:var(--ink-faint);margin-top:0">Last updated: ${esc(updated)}</p>
       ${body}
     </div>
-    <p style="font-size:.78rem;color:var(--ink-faint);text-align:center;padding:0 12px">
-      This is a starting template, not legal advice. Have a Kenyan lawyer review it before you launch.
-    </p>
+  
   </div>`;
 }
 
