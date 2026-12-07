@@ -1,4 +1,3 @@
-
 // Penzi — single-page frontend. Vanilla JS, no build step.
 
 const app = document.getElementById('app');
@@ -168,8 +167,7 @@ async function signupScreen() {
 
   return `
   ${topbar('Create your account')}
-    <div class="screen" style="padding-bottom:140px">
-
+  <div class="screen">
     <form id="signup-form" class="card">
       <div class="field">
         <label for="name">Name</label>
@@ -573,6 +571,7 @@ async function verificationScreen() {
   </div>
   ${nav('/profile')}`;
 }
+
 function payCard(payment, id, name, amount, period, note) {
   return `
     <div class="card">
@@ -657,12 +656,11 @@ async function profileScreen() {
       </div>
       <div class="profile-meta">${esc(u.county)} · Looking for ${esc(u.looking_for)}</div>
       <div style="height:12px"></div>
-            ${u.is_premium
-        ? '<span class="pill pill-gold">Premium</span>'
-        : u.promo_premium
-          ? '<span class="pill pill-gold">Premium — free until 20 Dec</span>'
+      ${u.promo_premium
+        ? '<span class="pill pill-gold">Premium — free until 20 Dec</span>'
+        : u.is_premium
+          ? '<span class="pill pill-gold">Premium</span>'
           : '<span class="pill pill-rose">Free plan</span>'}
-
       ${verified ? '<span class="pill pill-green">Verified</span>' : ''}
       ${u.blue_tick ? '<span class="pill pill-rose">Blue tick</span>' : ''}
     </div>
@@ -779,9 +777,8 @@ async function onboardingScreen() {
   ).join('');
 
   return `
-   ${topbar('Coach ' + data.coach)}
+  ${topbar('Coach ' + data.coach)}
   <div class="screen" style="padding-bottom:140px">
-
     <div class="card" style="padding:22px">
       <div class="chat-stack">${bubbles}</div>
       ${data.completed ? `
@@ -832,7 +829,7 @@ function afterRender(path, params) {
 }
 
 function wireLanding() {
-   const daysEl = document.getElementById('promo-days');
+  const daysEl = document.getElementById('promo-days');
   if (daysEl) {
     const now = new Date();
     let target = new Date(now.getFullYear(), 11, 20);
@@ -840,7 +837,6 @@ function wireLanding() {
     const days = Math.max(0, Math.ceil((target - now) / 86400000));
     daysEl.textContent = `${days} days left`;
   }
-
 
   app.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-scroll]');
@@ -851,6 +847,9 @@ function wireLanding() {
 }
 
 function wireSignup() {
+  const form = document.getElementById('signup-form');
+  const chips = document.getElementById('interest-chips');
+
   const startBtn = document.getElementById('selfie-start');
   const captureBtn = document.getElementById('selfie-capture');
   const video = document.getElementById('selfie-video');
@@ -888,9 +887,6 @@ function wireSignup() {
     }, 'image/jpeg', 0.9);
   });
 
-  const form = document.getElementById('signup-form');
-  const chips = document.getElementById('interest-chips');
-
   chips.addEventListener('click', (e) => {
     const chip = e.target.closest('[data-interest]');
     if (!chip) return;
@@ -910,6 +906,7 @@ function wireSignup() {
       toast('Take your selfie first — tap "Open camera".');
       return;
     }
+
     const btn = form.querySelector('button[type=submit]');
     btn.disabled = true;
     btn.textContent = 'Creating…';
