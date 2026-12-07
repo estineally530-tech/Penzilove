@@ -113,6 +113,9 @@ async function render() {
   const protectedPaths = ['/discover', '/likes', '/matches', '/coach', '/profile', '/verify', '/premium', '/boost', '/onboarding'];
   const needsAuth = protectedPaths.some((p) => path === p || path.startsWith(p + '/'));
   if (needsAuth && !state.user) return go('/login');
+  if (path === '/' && location.hash === '#/') {
+    history.replaceState(null, '', location.pathname);
+  }
 
   app.classList.toggle('wide', path === '/');
 
