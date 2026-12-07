@@ -736,7 +736,7 @@ async function privacyScreen() {
     <p>You can ask to see everything we hold about you, correct it, or delete your account and everything in it. Email us and we will do it within 30 days.</p>
 
     <h3>Talk to us</h3>
-    <p>Email <a href="mailto:penzilove58@gmail.com">penzilove58@gmail.com</a> or WhatsApp <a href="https://wa.me/254136218832">0136 218 832</a>.</p>
+    <p>Email <a href="mailto:hello@penzilove.co.ke">hello@penzilove.co.ke</a> or WhatsApp <a href="https://wa.me/254136218832">0136 218 832</a>.</p>
   `);
 }
 
@@ -765,7 +765,7 @@ async function termsScreen() {
     <p>Break these rules and we can suspend or close your account, with no refund. You can close your own account any time by asking us.</p>
 
     <h3>Talk to us</h3>
-    <p>Email <a href="mailto:penzilove58@gmail.com">penzilove58@gmail.com</a> or WhatsApp <a href="https://wa.me/254136218832">0136 218 832</a>.</p>
+    <p>Email <a href="mailto:hello@penzilove.co.ke">hello@penzilove.co.ke</a> or WhatsApp <a href="https://wa.me/254136218832">0136 218 832</a>.</p>
   `);
 }
 
