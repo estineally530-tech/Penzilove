@@ -1,0 +1,1 @@
+UPDATE users SET photos = '["/demo1.jpg"]' WHERE id = 'demo_wanjiru';
