@@ -47,9 +47,21 @@
   .wcard{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:0 10px 28px -22px rgba(17,17,20,.5);transition:transform .18s ease,box-shadow .18s ease}
   .wcard:hover{transform:translateY(-3px);box-shadow:0 20px 40px -24px rgba(225,29,72,.4)}
   .wphoto{position:relative;aspect-ratio:4/5;background:linear-gradient(160deg,#fce7eb,#f9d3da);overflow:hidden}
-  .wphoto img{width:100%;height:100%;object-fit:cover;display:block;filter:blur(16px);transform:scale(1.15)}
-  .wphoto.clear img{filter:none;transform:none}
-  .wjoin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;background:rgba(17,17,20,.28);color:#fff;font-weight:800;font-size:.82rem;letter-spacing:.02em;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+   .wphoto img{width:100%;height:100%;object-fit:cover;display:block}
+  .wphoto.clear .faceblur{display:none}
+  .faceblur{
+    position:absolute;left:0;right:0;top:0;height:58%;
+    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+    -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);
+  }
+  .wjoin{
+    position:absolute;left:50%;bottom:12px;transform:translateX(-50%);
+    background:var(--red);color:#fff;font-weight:800;font-size:.74rem;
+    padding:7px 15px;border-radius:999px;white-space:nowrap;
+    box-shadow:0 8px 20px -10px rgba(225,29,72,.9);
+  }
+
   .wmeta{padding:12px 13px 14px}
   .wname{font-size:.94rem;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:5px;letter-spacing:-.01em}
   .wtick{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:.6rem;font-weight:800}
