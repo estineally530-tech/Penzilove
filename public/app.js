@@ -843,6 +843,56 @@ function wireLanding() {
     const days = Math.max(0, Math.ceil((target - now) / 86400000));
     daysEl.textContent = `${days} days left`;
   }
+  // Featured profiles
+  const grid = document.getElementById('waiting-grid');
+  const modal = document.getElementById('join-modal');
+  const joinText = document.getElementById('join-text');
+  const locCounty = document.getElementById('loc-county');
+  const locLine = document.getElementById('loc-line');
+
+  if (state.user && state.user.county) {
+    if (locCounty) locCounty.textContent = state.user.county;
+    if (locLine) locLine.textContent = `Real people in ${state.user.county}, and in the town you are in.`;
+  }
+
+  if (grid) {
+    fetch('/api/featured')
+      .then((r) => r.json())
+      .then((data) => {
+        const joined = !!state.user;
+        grid.innerHTML = (data.profiles || []).map((p) => `
+          <article class="wcard" data-name="${esc(p.name)}" data-gender="${esc(p.gender)}">
+            <div class="wphoto ${joined ? 'clear' : ''}">
+              ${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" />` : ''}
+              ${joined ? '' : '<div class="wjoin">Join FREE to see</div>'}
+            </div>
+            <div class="wmeta">
+              <div class="wname">${esc(p.name)}, ${p.age} ${p.verified ? '<span class="wtick">✓</span>' : ''}</div>
+              <div class="wloc">${esc(p.town)} · ${esc(p.county)}</div>
+              ${p.online ? '<div class="wonline"><span class="dot"></span> Online now</div>' : ''}
+            </div>
+          </article>`).join('');
+
+        if (!joined) {
+          grid.querySelectorAll('.wcard').forEach((card) => {
+            card.addEventListener('click', () => {
+              const name = card.dataset.name;
+              const she = card.dataset.gender === 'female' ? 'She' : 'He';
+              if (joinText) {
+                joinText.innerHTML = `Join for <strong>FREE</strong> to see <strong>${esc(name)}</strong> clearly. ${she} is in your county. Free until 20th Dec. It takes 30 seconds.`;
+              }
+              if (modal) modal.classList.add('open');
+            });
+          });
+        }
+      })
+      .catch(() => {});
+  }
+
+  const later = document.getElementById('join-later');
+  if (later) later.addEventListener('click', () => modal && modal.classList.remove('open'));
+  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
 
   app.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-scroll]');
