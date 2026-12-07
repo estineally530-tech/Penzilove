@@ -27,7 +27,7 @@
   .hero-copy h1 .accent{color:var(--red)}
   .hero-copy p{font-size:1.1rem;color:var(--ink-soft);max-width:470px;margin-bottom:30px}
   .hero-copy p strong{color:var(--ink);font-weight:700}
-  .btn-lg{padding:17px 36px;font-size:1.02rem}
+  .btn-lg{padding:17px 32px;font-size:.98rem}
   .hero-art{position:relative;min-height:480px}
   .hero-card{position:absolute;inset:30px 0 0 30px;border-radius:34px;overflow:hidden;background:linear-gradient(160deg,#fce7eb,#f9d3da);box-shadow:0 34px 80px -34px rgba(225,29,72,.45);padding:26px;display:flex;flex-direction:column;justify-content:center}
   .hero-heart{position:absolute;right:-40px;bottom:-50px;width:260px;height:260px;color:rgba(225,29,72,.12)}
@@ -37,31 +37,19 @@
   .chat-bubble.right{align-self:flex-end}
   .chat-avatar{width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.78rem;flex:0 0 auto}
   .chat-avatar.dark{background:#111114}
-    .chat-avatar.mia{background-image:url('/mia.jpg');background-size:cover;background-position:center top;color:transparent;font-size:0}
-
+  .chat-avatar.mia{background-image:url('/mia.jpg');background-size:cover;background-position:center top;color:transparent;font-size:0}
   .chat-bubble small{display:block;font-size:.56rem;letter-spacing:.13em;font-weight:800;color:var(--ink-faint);margin-bottom:3px}
   .chat-bubble p{margin:0;font-size:.84rem;line-height:1.35;color:var(--ink)}
-   .waiting-grid{display:grid;gap:16px;max-width:1180px;margin:0 auto;grid-template-columns:repeat(2,1fr)}
+  .waiting-grid{display:grid;gap:16px;max-width:1180px;margin:0 auto;grid-template-columns:repeat(2,1fr)}
   @media(min-width:640px){.waiting-grid{grid-template-columns:repeat(3,1fr)}}
   @media(min-width:1000px){.waiting-grid{grid-template-columns:repeat(6,1fr)}}
   .wcard{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:0 10px 28px -22px rgba(17,17,20,.5);transition:transform .18s ease,box-shadow .18s ease}
   .wcard:hover{transform:translateY(-3px);box-shadow:0 20px 40px -24px rgba(225,29,72,.4)}
   .wphoto{position:relative;aspect-ratio:4/5;background:linear-gradient(160deg,#fce7eb,#f9d3da);overflow:hidden}
-   .wphoto img{width:100%;height:100%;object-fit:cover;display:block}
+  .wphoto img{width:100%;height:100%;object-fit:cover;display:block}
   .wphoto.clear .faceblur{display:none}
-  .faceblur{
-    position:absolute;left:0;right:0;top:0;height:58%;
-    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
-    -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);
-    mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);
-  }
-  .wjoin{
-    position:absolute;left:50%;bottom:12px;transform:translateX(-50%);
-    background:var(--red);color:#fff;font-weight:800;font-size:.74rem;
-    padding:7px 15px;border-radius:999px;white-space:nowrap;
-    box-shadow:0 8px 20px -10px rgba(225,29,72,.9);
-  }
-
+  .faceblur{position:absolute;left:0;right:0;top:0;height:58%;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,#000 55%,transparent 100%)}
+  .wjoin{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:800;font-size:.74rem;padding:7px 15px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 20px -10px rgba(225,29,72,.9)}
   .wmeta{padding:12px 13px 14px}
   .wname{font-size:.94rem;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:5px;letter-spacing:-.01em}
   .wtick{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:.6rem;font-weight:800}
@@ -73,7 +61,6 @@
   .join-box{background:#fff;border-radius:24px;padding:28px;max-width:400px;width:100%;text-align:center;box-shadow:0 30px 70px -20px rgba(17,17,20,.5)}
   .join-box p{margin:0 0 22px;font-size:1rem;line-height:1.5;color:var(--ink)}
   .join-box strong{color:var(--red)}
-
   .section{padding:84px 28px}
   .section-alt{background:#f7f7f9}
   .section-head{text-align:center;margin-bottom:48px}
@@ -92,7 +79,6 @@
   .step .txt{font-size:1rem;color:var(--ink-soft);padding-top:6px}
   .safety-grid{display:grid;gap:24px;max-width:1120px;margin:0 auto}
   @media(min-width:900px){.safety-grid{grid-template-columns:1fr 1fr;align-items:start}}
-  .safety-intro{font-size:1.05rem;color:var(--ink-soft);line-height:1.6;margin:0 0 22px}
   .safety-photo{position:relative;border-radius:26px;overflow:hidden;min-height:440px;background-image:linear-gradient(180deg,rgba(17,17,20,0) 45%,rgba(17,17,20,.85) 100%),url('/safety.jpg'),linear-gradient(160deg,#d8cfc6,#a89a8e);background-size:cover;background-position:center}
   .safety-photo .cap{position:absolute;left:0;right:0;bottom:0;padding:30px;color:#fff;font-size:1.3rem;font-weight:800;letter-spacing:-.02em}
   .safety-list{display:flex;flex-direction:column;gap:16px}
@@ -167,25 +153,37 @@
   <div class="hero-copy">
     <span class="badge-pill"><i class="dot"></i> Kenya's verified dating app</span>
     <h1>Find Your Person.<br/><span class="accent">In Your Town.</span></h1>
-    <p>No long distance. No catfish. Just real people in <strong>Juja, Thika, Roysambu, Umoja, Westi.</strong></p>
-    <a class="btn btn-lg" href="#/signup">Join FREE — See Who Is In Your Town</a>
+    <p>No long distance. No catfish. Just real people in <strong>Nairobi, Mombasa, Naks, Eld and all the towns near you.</strong></p>
+    <a class="btn-pill btn-lg" href="#/signup">Join FREE — See Who Is In Your Town</a>
   </div>
 
   <div class="hero-art">
     <div class="hero-card">
-      <div class="hero-heart"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12c-2 4.4-9.5 9-9.5 9z"/></svg></div>
+      <div class="hero-heart">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12c-2 4.4-9.5 9-9.5 9z"/></svg>
+      </div>
       <div class="chat-stack">
-        <div class="chat-bubble"><span class="chat-avatar mia"></span><div><small>MIA · COACH</small><p>Sasa mpoa! Karibu PenziLove. Mimi ni Mia, niko hapa kukusort na boy wako. Uko ready?</p></div></div>
-        <div class="chat-bubble right"><span class="chat-avatar dark">U</span><div><small>YOU</small><p>Eeh, niko ready 😄</p></div></div>
-        <div class="chat-bubble"><span class="chat-avatar mia"></span><div><small>MIA · COACH</small><p>Sawa love. Type gani unataka? Mrefu? Mfupi? Slim? Thick? Funny? Boy wa vibes?</p></div></div>
+        <div class="chat-bubble">
+          <span class="chat-avatar mia"></span>
+          <div><small>MIA · COACH</small><p>Sasa mpoa! Karibu PenziLove. Mimi ni Mia, niko hapa kukusort na boy wako. Uko ready?</p></div>
+        </div>
+        <div class="chat-bubble right">
+          <span class="chat-avatar dark">U</span>
+          <div><small>YOU</small><p>Eeh, niko ready 😄</p></div>
+        </div>
+        <div class="chat-bubble">
+          <span class="chat-avatar mia"></span>
+          <div><small>MIA · COACH</small><p>Sawa love. Type gani unataka? Mrefu? Mfupi? Slim? Thick? Funny? Boy wa vibes?</p></div>
+        </div>
       </div>
     </div>
   </div>
 </section>
+
 <section class="section" id="waiting">
   <div class="section-head">
     <h2>See who is waiting for you in <span id="loc-county">YOUR county</span> 👇</h2>
-    <p id="loc-line">Real people in Juja, Thika, Roysambu, and in the county and town you are in.</p>
+    <p id="loc-line">Real people in Nairobi, Mombasa, Naks, Eld and all the towns near you.</p>
   </div>
   <div class="waiting-grid" id="waiting-grid"></div>
 </section>
@@ -199,27 +197,45 @@
   </div>
 </div>
 
-
-<section class="section" id="why">
-  <div class="section-head"><h2>Why PenziLove</h2><p>Built for Kenyan singles who are tired of games.</p></div>
+<section class="section section-alt" id="why">
+  <div class="section-head">
+    <h2>Why PenziLove</h2>
+    <p>Built for Kenyan singles who are tired of games.</p>
+  </div>
   <div class="feature-grid">
-    <div class="feature"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l7 3v6c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6l7-3z"/></svg></span><h3>Verified people</h3><p>ID and selfie checks give verified members a badge — and first place in Discover.</p></div>
-    <div class="feature"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg></span><h3>Real intentions</h3><p>Say whether you want marriage, vibes, or friendship. No guessing.</p></div>
-    <div class="feature"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg></span><h3>Coach Mia &amp; Mike</h3><p>A daily pick from someone who actually fits what you said you want.</p></div>
-    <div class="feature"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></span><h3>Near you</h3><p>Match with people in your town — Juja, Thika, Roysambu, Umoja, Westi.</p></div>
+    <div class="feature">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l7 3v6c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6l7-3z"/></svg></span>
+      <h3>Verified people</h3>
+      <p>ID and selfie checks give verified members a badge — and first place in Discover.</p>
+    </div>
+    <div class="feature">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg></span>
+      <h3>Real intentions</h3>
+      <p>Say whether you want something serious, friendship, or marriage. No guessing.</p>
+    </div>
+    <div class="feature">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg></span>
+      <h3>Coach Mia &amp; Mike</h3>
+      <p>A daily pick from someone who actually fits what you said you want.</p>
+    </div>
+    <div class="feature">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></span>
+      <h3>Near you</h3>
+      <p>Match with people near you — Nairobi, Mombasa, Nakuru, Eldoret and every town in between.</p>
+    </div>
   </div>
 </section>
 
-<section class="section section-alt" id="how">
+<section class="section" id="how">
   <div class="section-head"><h2>How it works</h2><p>Three steps, about two minutes.</p></div>
   <div class="steps">
-    <div class="step"><span class="num">1</span><span class="txt">Create a profile with your selfie and what you are looking for.</span></div>
-    <div class="step"><span class="num">2</span><span class="txt">Verify your email, then your ID for the gold badge.</span></div>
+    <div class="step"><span class="num">1</span><span class="txt">Create a profile with your live selfie and what you are looking for.</span></div>
+    <div class="step"><span class="num">2</span><span class="txt">Verify your email, then your ID for the badge.</span></div>
     <div class="step"><span class="num">3</span><span class="txt">Discover people near you and start a real conversation.</span></div>
   </div>
 </section>
 
-<section class="section" id="verification">
+<section class="section section-alt" id="verification">
   <div class="section-head"><h2>Verification</h2><p>Real people only.</p></div>
   <div class="card card-warm" style="max-width:620px;margin:0 auto">
     <p style="margin:0 0 12px"><strong>Step 1 — Upload your ID.</strong> National ID or passport.</p>
@@ -228,37 +244,48 @@
   </div>
 </section>
 
-<section class="section section-alt" id="safety">
+<section class="section" id="safety">
   <div class="section-head"><h2>Safety first</h2><p>Every report is reviewed by a person.</p></div>
   <div class="safety-grid">
     <div class="safety-photo">
       <div class="cap">Never send money. Meet in public. Tell a friend.</div>
     </div>
     <div class="safety-list">
-      <div class="safety-item"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l7 3v6c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6l7-3z"/></svg></span><div><h3>Report for everyone</h3><p>Report a fake, a scammer, or someone rude. Every report is reviewed and fake accounts are removed.</p></div></div>
-      <div class="safety-item"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-7 2-7 4.5V21h14v-2.5C19 16 16 14 12 14z"/></svg></span><div><h3>Same protection, both sides</h3><p>Men and women get the same features, the same safety tools, and the same price.</p></div></div>
-      <div class="safety-item"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 7h12l-1 13H7L6 7zm3-4h6l1 3H8l1-3z"/></svg></span><div><h3>Delete whenever you want</h3><p>Close your account and every photo goes with it. No questions, no waiting.</p></div></div>
-      <div class="safety-note"><strong>After 10 messages we nudge you both</strong><p>"You're vibing! Remember, meet in public first."</p></div>
+      <div class="safety-item">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l7 3v6c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6l7-3z"/></svg></span>
+        <div><h3>Report for everyone</h3><p>Fake profile, scammer, rude — one tap and our team reviews it.</p></div>
+      </div>
+      <div class="safety-item">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12c-2 4.4-9.5 9-9.5 9z"/></svg></span>
+        <div><h3>Same protection, both sides</h3><p>Men and women get the same features, the same price, the same rules.</p></div>
+      </div>
+      <div class="safety-item">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 8h12v11H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+        <div><h3>Delete whenever you want</h3><p>Close your account and every photo goes with it.</p></div>
+      </div>
+      <div class="safety-note">
+        <strong>After 10 messages we nudge you both</strong>
+        <p>"You're vibing! Remember, meet in public first."</p>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="section" id="premium">
+<section class="section section-alt" id="premium">
   <div class="section-head"><h2>Premium</h2><p>See everyone clearly.</p></div>
   <div class="plan-grid">
     <div class="plan">
       <div class="plan-top"><span class="plan-label">Free</span></div>
       <div class="plan-price"><span class="big">KES 0</span><span class="per">/forever</span></div>
-      <p class="plan-desc">Everything you need to start meeting people.</p>
+      <p class="plan-desc">Everything you need to start.</p>
       <ul class="checks">
         <li>Join, match and chat</li>
-        <li>Blue tick from your live selfie</li>
-        <li>Gold tick — free forever</li>
+        <li>Blue Tick from your live selfie</li>
+        <li>Gold Tick — free forever</li>
         <li>2 new chats every day</li>
       </ul>
-      <a class="btn-pill outline full" href="#/signup">Join free</a>
+      <a class="btn-pill outline full" href="#/signup">Join FREE</a>
     </div>
-
     <div class="plan highlight">
       <div class="plan-top"><span class="plan-label">Premium Daily</span></div>
       <div class="plan-price"><span class="big">KES 30</span><span class="per">/day</span></div>
@@ -267,69 +294,63 @@
         <li>See who liked you</li>
         <li>See who viewed you</li>
         <li>Unlimited new chats</li>
-        <li>Gold badge + profile boosted</li>
+        <li>Gold badge and profile boosted</li>
       </ul>
       <a class="btn-pill full" href="#/premium">Pay 30 bob</a>
     </div>
-
     <div class="plan">
       <div class="plan-top"><span class="plan-label">Premium Weekly</span><span class="badge">Easy pick</span></div>
       <div class="plan-price"><span class="big">KES 150</span><span class="per">/week</span></div>
-      <p class="plan-desc">Every Premium perk — the easy pick if you are starting small.</p>
+      <p class="plan-desc">Every Premium perk — the easy pick if you're starting small.</p>
       <ul class="checks">
         <li>See who liked you</li>
         <li>See who viewed you</li>
         <li>Unlimited new chats</li>
-        <li>Unlimited Super Penzi</li>
-        <li>Gold badge + profile boosted</li>
         <li>Mia finds matches every morning</li>
-        <li>Chat first</li>
       </ul>
       <a class="btn-pill full" href="#/premium">Get weekly</a>
     </div>
-
     <div class="plan">
       <div class="plan-top"><span class="plan-label">Premium Monthly</span><span class="badge">Most popular</span></div>
       <div class="plan-price"><span class="big">KES 500</span><span class="per">/month</span></div>
-      <p class="plan-desc">Best value — every perk, all month.</p>
+      <p class="plan-desc">Best value. Everything, for less than 17 bob a day.</p>
       <ul class="checks">
-        <li>Everything in weekly</li>
-        <li>Save 17% versus weekly</li>
+        <li>Everything in Weekly</li>
         <li>Priority in Discover</li>
-        <li>Mia finds matches every morning</li>
+        <li>Unlimited Super Penzi</li>
+        <li>Chat first</li>
       </ul>
       <a class="btn-pill full" href="#/premium">Get Premium</a>
     </div>
   </div>
 </section>
 
-<section class="section section-alt" id="boost">
-  <div class="section-head"><h2>Boosts</h2><p>Be seen first, right now.</p></div>
+<section class="section" id="boosts">
+  <div class="section-head"><h2>Boosts</h2><p>Be seen first.</p></div>
   <div class="boost-grid">
     <div class="boost">
       <span class="ico red"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></span>
       <h3>Super Penzi</h3>
       <div class="plan-price"><span class="big">KES 50</span><span class="per">/1 hour</span></div>
-      <p>Top of your town for a full hour. Up to 10× more views while it runs.</p>
+      <p>Top of your town for a full hour. Everyone nearby sees you first.</p>
       <a class="btn-pill full" href="#/boost">Boost Now</a>
     </div>
     <div class="boost">
-      <span class="ico gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 16l2-9 5 4 5-4 2 9H5zm0 2h14v2H5v-2z"/></svg></span>
+      <span class="ico gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 16l4-9 3 5 3-7 4 11z"/></svg></span>
       <h3>Mega Boost</h3>
       <div class="plan-price"><span class="big">KES 100</span><span class="per">/3 hours</span></div>
-      <p>Top of your town for three hours. The best chance to be seen tonight.</p>
+      <p>Three hours at the top. The best value if you want real attention.</p>
       <a class="btn-pill full" href="#/boost">Boost Now</a>
     </div>
   </div>
 </section>
 
-<section class="section" id="contact">
+<section class="section section-alt" id="contact">
   <div class="section-head"><h2>Contact us</h2><p>We answer every message.</p></div>
   <div class="card" style="max-width:620px;margin:0 auto;text-align:center">
     <p style="margin:0 0 8px">Email: <a href="mailto:hello@penzilove.co.ke">hello@penzilove.co.ke</a></p>
     <p style="margin:0 0 18px">Phone: <a href="tel:+254136218832">0136 218 832</a></p>
-    <a class="btn" href="https://wa.me/254136218832" target="_blank" rel="noopener"
-       style="background:linear-gradient(135deg,#25b25f,#167a41)">Chat with us on WhatsApp</a>
+    <a class="btn-pill full" href="https://wa.me/254136218832" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#25b25f,#167a41)">Chat with us on WhatsApp</a>
   </div>
 </section>
 
