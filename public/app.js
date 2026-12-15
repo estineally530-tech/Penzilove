@@ -35,12 +35,11 @@ async function api(path, opts = {}) {
 }
 
 function avatarFor(profile, size = 240) {
-    if (profile.photos && profile.photos.length && !profile.locked) {
+  if (profile.photos && profile.photos.length && !profile.locked) {
     const first = profile.photos[0];
     if (first.startsWith('/')) return first;
     return `/api/photos/${encodeURIComponent(first)}`;
   }
-
   const seed = profile.name || profile.id || 'Penzi';
   let h = 0;
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) % 360;
@@ -82,7 +81,7 @@ const routes = [
         <h1>Find Your Person.<br/>In Your Town.</h1>
         <p>Real profiles, verified people, and conversations that go somewhere.</p>
         <div style="height:20px"></div>
-        <a class="btn" href="#/signup" style="max-width:280px;margin:0 auto">Join free</a>
+        <a class="btn" href="#/signup" style="max-width:280px;margin:0 auto">Join FREE</a>
       </div>`;
   }],
   [/^\/signup$/, signupScreen],
@@ -116,9 +115,6 @@ async function render() {
   const protectedPaths = ['/discover', '/likes', '/matches', '/coach', '/profile', '/verify', '/premium', '/boost', '/onboarding'];
   const needsAuth = protectedPaths.some((p) => path === p || path.startsWith(p + '/'));
   if (needsAuth && !state.user) return go('/login');
-  if (path === '/' && location.hash === '#/') {
-    history.replaceState(null, '', location.pathname);
-  }
 
   app.classList.toggle('wide', path === '/');
 
@@ -334,7 +330,7 @@ async function discoverScreen() {
   <div class="screen">
     ${!premium ? `<div class="card card-gold">
       <p class="headline-gold">See who is really there — <em>unblur every profile.</em></p>
-      <a class="btn btn-gold" href="#/premium">Unblur all profiles</a>
+      <a class="btn btn-gold" href="#/premium">See Premium</a>
     </div>` : ''}
     <div class="profile-grid">${cards}</div>
   </div>
@@ -578,56 +574,52 @@ async function verificationScreen() {
   ${nav('/profile')}`;
 }
 
-function payCard(payment, id, name, amount, period, note) {
-  return `
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
-        <div class="profile-name" style="font-size:1.05rem">${esc(name)}</div>
-        <div class="price-row"><span class="price">KES ${amount}</span><small>/ ${esc(period)}</small></div>
-      </div>
-      <p style="margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)">${esc(note)}</p>
-      <form class="plan-pay" data-plan="${esc(id)}">
-        <div class="field" style="margin-bottom:10px">
-          <label>${esc(payment.field_label)}</label>
-          <input name="payer_ref" inputmode="tel" placeholder="${esc(payment.field_placeholder)}" required />
-        </div>
-        <button class="btn btn-mpesa" type="submit">Pay KES ${amount} with M-Pesa</button>
-      </form>
-    </div>`;
-}
-
 async function premiumScreen() {
-  const { plans, payment } = await api('/api/plans');
-  const day = plans.find((p) => p.id === 'premium_day');
-  const week = plans.find((p) => p.id === 'premium_week');
-  const month = plans.find((p) => p.id === 'premium_month');
-
   return `
   ${topbar('Premium')}
   <div class="screen">
     <div class="card card-gold">
-      <p class="headline-gold">UNBLUR ALL PROFILES — <em>See everyone clearly.</em></p>
-      <p style="margin:0;font-size:.9rem">Unlimited chats, see who liked you, and priority placement in Discover.</p>
+      <p class="headline-gold">See everyone clearly.</p>
+      <p style="margin:0;font-size:.9rem">See who liked you, who viewed you, and chat without limits.</p>
     </div>
 
     <div class="plan-grid">
-      ${payCard(payment, 'premium_day', '1 day', day.amount, 'day', 'Try it for a day.')}
-      ${payCard(payment, 'premium_week', '1 week', week.amount, 'week', 'Most popular.')}
-      ${payCard(payment, 'premium_month', '1 month', month.amount, 'month', 'Best value — save 17%.')}
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+          <div class="profile-name" style="font-size:1.05rem">Daily</div>
+          <div class="price-row"><span class="price">KES 30</span><small>/ day</small></div>
+        </div>
+        <p style="margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)">Try it for a day.</p>
+        <a class="btn btn-mpesa" href="https://eqopay.co.ke/pay/penzilove" target="_blank" rel="noopener">Pay 30 bob</a>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+          <div class="profile-name" style="font-size:1.05rem">Weekly</div>
+          <div class="price-row"><span class="price">KES 150</span><small>/ week</small></div>
+        </div>
+        <p style="margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)">Most popular.</p>
+        <a class="btn btn-mpesa" href="https://eqopay.co.ke/pay/penzilove" target="_blank" rel="noopener">Pay KES 150</a>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+          <div class="profile-name" style="font-size:1.05rem">Monthly</div>
+          <div class="price-row"><span class="price">KES 500</span><small>/ month</small></div>
+        </div>
+        <p style="margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)">Best value.</p>
+        <a class="btn btn-mpesa" href="https://eqopay.co.ke/pay/penzilove" target="_blank" rel="noopener">Pay KES 500</a>
+      </div>
     </div>
 
-    <p style="text-align:center;font-size:.75rem;color:var(--ink-faint);margin-top:6px">
-      Payments processed by ${esc(payment.provider)}
+    <p style="text-align:center;font-size:.78rem;color:var(--ink-faint);margin-top:14px">
+      You are paying PenziLove via EQOPAY
     </p>
   </div>
   ${nav('/profile')}`;
 }
 
 async function boostScreen() {
-  const { plans, payment } = await api('/api/plans');
-  const superB = plans.find((p) => p.id === 'boost_super');
-  const mega = plans.find((p) => p.id === 'boost_mega');
-
   return `
   ${topbar('Boosts')}
   <div class="screen">
@@ -637,12 +629,27 @@ async function boostScreen() {
     </div>
 
     <div class="plan-grid two">
-      ${payCard(payment, 'boost_super', 'Super Penzi', superB.amount, '1 hour', 'Top of Discover for one hour.')}
-      ${payCard(payment, 'boost_mega', 'Mega Boost', mega.amount, '3 hours', 'Top of Discover for three hours.')}
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+          <div class="profile-name" style="font-size:1.05rem">Super Penzi</div>
+          <div class="price-row"><span class="price">KES 50</span><small>/ 3 hours</small></div>
+        </div>
+        <p style="margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)">Be seen FIRST in your town for 3 hours.</p>
+        <a class="btn btn-mpesa" href="https://eqopay.co.ke/pay/penzilove" target="_blank" rel="noopener">Boost Now</a>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+          <div class="profile-name" style="font-size:1.05rem">Mega Boost</div>
+          <div class="price-row"><span class="price">KES 100</span><small>/ 1 day</small></div>
+        </div>
+        <p style="margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)">Top of your town for a full 24 hours.</p>
+        <a class="btn btn-mpesa" href="https://eqopay.co.ke/pay/penzilove" target="_blank" rel="noopener">Boost Now</a>
+      </div>
     </div>
 
-    <p style="text-align:center;font-size:.75rem;color:var(--ink-faint);margin-top:6px">
-      Payments processed by ${esc(payment.provider)}
+    <p style="text-align:center;font-size:.78rem;color:var(--ink-faint);margin-top:14px">
+      You are paying PenziLove via EQOPAY
     </p>
   </div>
   ${nav('/profile')}`;
@@ -662,11 +669,7 @@ async function profileScreen() {
       </div>
       <div class="profile-meta">${esc(u.county)} · Looking for ${esc(u.looking_for)}</div>
       <div style="height:12px"></div>
-      ${u.promo_premium
-        ? '<span class="pill pill-gold">Premium — free until 20 Dec</span>'
-        : u.is_premium
-          ? '<span class="pill pill-gold">Premium</span>'
-          : '<span class="pill pill-rose">Free plan</span>'}
+      ${u.is_premium ? '<span class="pill pill-gold">Premium</span>' : '<span class="pill pill-rose">Free plan</span>'}
       ${verified ? '<span class="pill pill-green">Verified</span>' : ''}
       ${u.blue_tick ? '<span class="pill pill-rose">Blue tick</span>' : ''}
     </div>
@@ -703,7 +706,6 @@ function legalPage(title, updated, body) {
       <p style="font-size:.8rem;color:var(--ink-faint);margin-top:0">Last updated: ${esc(updated)}</p>
       ${body}
     </div>
-  
   </div>`;
 }
 
@@ -754,7 +756,7 @@ async function termsScreen() {
     <p>No harassment, no threats, no abuse. No asking other members for money — that is the number one sign of a scam, and it gets you removed immediately. No nudity sent without consent. No illegal activity of any kind.</p>
 
     <h3>Premium and boosts</h3>
-    <p>Premium is KES 30 for a day, KES 150 for a week, or KES 500 for a month. Boosts are KES 50 for one hour or KES 100 for three hours. You pay with M-Pesa through Instasend.</p>
+    <p>Premium is KES 30 for a day, KES 150 for a week, or KES 500 for a month. Boosts are KES 50 for three hours or KES 100 for a day. Payments are processed by EQOPAY.</p>
     <p>Nothing renews on its own. You buy a period, it runs out, and that is it. Because you get access straight away, we do not refund a period you have already started.</p>
 
     <h3>Meeting people</h3>
@@ -833,15 +835,6 @@ function afterRender(path, params) {
 }
 
 function wireLanding() {
-  const daysEl = document.getElementById('promo-days');
-  if (daysEl) {
-    const now = new Date();
-    let target = new Date(now.getFullYear(), 11, 20);
-    if (target < now) target = new Date(now.getFullYear() + 1, 11, 20);
-    const days = Math.max(0, Math.ceil((target - now) / 86400000));
-    daysEl.textContent = `${days} days left`;
-  }
-  // Featured profiles
   const grid = document.getElementById('waiting-grid');
   const modal = document.getElementById('join-modal');
   const joinText = document.getElementById('join-text');
@@ -860,11 +853,10 @@ function wireLanding() {
         const joined = !!state.user;
         grid.innerHTML = (data.profiles || []).map((p) => `
           <article class="wcard" data-name="${esc(p.name)}" data-gender="${esc(p.gender)}">
-                        <div class="wphoto ${joined ? 'clear' : ''}">
+            <div class="wphoto ${joined ? 'clear' : ''}">
               ${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" />` : ''}
               ${joined ? '' : '<div class="faceblur"></div><div class="wjoin">Join FREE to see</div>'}
             </div>
-
             <div class="wmeta">
               <div class="wname">${esc(p.name)}, ${p.age} ${p.verified ? '<span class="wtick">✓</span>' : ''}</div>
               <div class="wloc">${esc(p.town)} · ${esc(p.county)}</div>
@@ -878,7 +870,7 @@ function wireLanding() {
               const name = card.dataset.name;
               const she = card.dataset.gender === 'female' ? 'She' : 'He';
               if (joinText) {
-                joinText.innerHTML = `Join for <strong>FREE</strong> to see <strong>${esc(name)}</strong> clearly. ${she} is in your county. Free until 20th Dec. It takes 30 seconds.`;
+                joinText.innerHTML = `Join for <strong>FREE</strong> to see <strong>${esc(name)}</strong> clearly. ${she} is in your county. It takes 30 seconds.`;
               }
               if (modal) modal.classList.add('open');
             });
@@ -892,7 +884,6 @@ function wireLanding() {
   if (later) later.addEventListener('click', () => modal && modal.classList.remove('open'));
   if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
 
-
   app.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-scroll]');
     if (!btn) return;
@@ -902,9 +893,6 @@ function wireLanding() {
 }
 
 function wireSignup() {
-  const form = document.getElementById('signup-form');
-  const chips = document.getElementById('interest-chips');
-
   const startBtn = document.getElementById('selfie-start');
   const captureBtn = document.getElementById('selfie-capture');
   const video = document.getElementById('selfie-video');
@@ -942,6 +930,9 @@ function wireSignup() {
     }, 'image/jpeg', 0.9);
   });
 
+  const form = document.getElementById('signup-form');
+  const chips = document.getElementById('interest-chips');
+
   chips.addEventListener('click', (e) => {
     const chip = e.target.closest('[data-interest]');
     if (!chip) return;
@@ -961,7 +952,6 @@ function wireSignup() {
       toast('Take your selfie first — tap "Open camera".');
       return;
     }
-
     const btn = form.querySelector('button[type=submit]');
     btn.disabled = true;
     btn.textContent = 'Creating…';
@@ -1076,49 +1066,7 @@ function wireVerification() {
 }
 
 function wirePayments() {
-  document.querySelectorAll('.plan-pay').forEach((form) => {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = form.querySelector('button[type=submit]');
-      btn.disabled = true;
-      const plan = form.dataset.plan;
-      const payerRef = form.querySelector('[name=payer_ref]').value;
-      const endpoint = plan.startsWith('boost_') ? '/api/boost/checkout' : '/api/premium/checkout';
-      try {
-        const res = await api(endpoint, {
-          method: 'POST',
-          body: JSON.stringify({ plan, payer_ref: payerRef }),
-        });
-        toast(res.message || 'Payment request sent.');
-        if (res.payment_id) watchPayment(res.payment_id);
-      } catch (err) {
-        toast(err.message);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-  });
-}
-
-async function watchPayment(paymentId, attempts = 20) {
-  for (let i = 0; i < attempts; i++) {
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-    try {
-      const { status } = await api(`/api/payments/${encodeURIComponent(paymentId)}`);
-      if (status === 'paid') {
-        toast('Payment confirmed — your access is unlocked.');
-        try { state.user = (await api('/api/me')).user; } catch { /* ignore */ }
-        return;
-      }
-      if (status === 'failed') {
-        toast('That payment did not go through. Please try again.');
-        return;
-      }
-    } catch {
-      // Network blip — keep polling.
-    }
-  }
-  toast('Still waiting for confirmation. We will unlock your access automatically.');
+  // Payments now go through EQOPAY links — nothing to wire.
 }
 
 function wireProfile() {
