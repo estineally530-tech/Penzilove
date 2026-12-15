@@ -1,15 +1,14 @@
-
 import {
   json, fail, uid, hashPassword, verifyPassword, sha256Hex,
   createSession, sessionCookie, clearCookie, currentUser, requireUser,
   publicProfile, selfProfile, parseJson, getConfig, sendEmail,
 } from './lib.js';
-import { handleSupport } from './support.js';
 
 const COUNTIES = [
   'Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Thika', 'Machakos',
   'Nyeri', 'Meru', 'Kakamega', 'Kitale', 'Garissa', 'Malindi', 'Kericho', 'Naivasha',
 ];
+
 const DEMO_TOWNS = {
   demo_wanjiru: 'Juja',
   demo_achieng: 'Kisumu CBD',
@@ -19,15 +18,6 @@ const DEMO_TOWNS = {
   demo_faith: 'Eldoret Town',
   demo_otieno: 'Kondele',
   demo_kiptoo: 'Langas',
-};
-
-
-const PLANS = {
-  premium_day:   { label: 'Premium — 1 day',   amount: 30,  days: 1 },
-  premium_week:  { label: 'Premium — 1 week',  amount: 150, days: 7 },
-  premium_month: { label: 'Premium — 1 month', amount: 500, days: 30 },
-  boost_super:   { label: 'Super Penzi Boost', amount: 50,  hours: 1 },
-  boost_mega:    { label: 'Mega Boost',        amount: 100, hours: 3 },
 };
 
 export async function handleApi(request, env, url) {
@@ -64,14 +54,7 @@ export async function handleApi(request, env, url) {
     route('POST', /^\/api\/verification$/, submitVerification),
     route('GET',  /^\/api\/verification$/, verificationStatus),
 
-    route('GET',  /^\/api\/plans$/, plans),
-    route('POST', /^\/api\/premium\/checkout$/, premiumCheckout),
-    route('POST', /^\/api\/boost\/checkout$/, boostCheckout),
-    route('POST', /^\/api\/payments\/webhook$/, paymentWebhook),
-    route('GET',  /^\/api\/payments\/([^/]+)$/, paymentStatus),
-    route('POST', /^\/api\/support$/, handleSupport),
     route('GET',  /^\/api\/featured$/, featured),
-
     route('GET',  /^\/api\/config$/, siteConfig),
     route('POST', /^\/api\/photos$/, uploadPhoto),
     route('GET',  /^\/api\/photos\/(.+)$/, servePhoto),
@@ -252,7 +235,7 @@ async function updateMe(request, env) {
 }
 
 // ---------------------------------------------------------------------------
-// Mia / Mike onboarding bot — CEO approved lines, do not change
+// Mia / Mike onboarding bot
 // ---------------------------------------------------------------------------
 const BOT = {
   start: {
@@ -609,111 +592,7 @@ async function verificationStatus(request, env) {
 }
 
 // ---------------------------------------------------------------------------
-// Premium / boosts / M-Pesa
-// ---------------------------------------------------------------------------
-async function plans(request, env) {
-  return json({
-    plans: Object.entries(PLANS).map(([id, p]) => ({ id, ...p })),
-    payment: {
-      provider: await getConfig(env, 'payment_provider', 'instasend'),
-      field_label: await getConfig(env, 'payment_field_label', 'M-Pesa Number'),
-      field_placeholder: await getConfig(env, 'payment_field_placeholder', 'e.g. 0712 345 678'),
-    },
-  });
-}
-
-async function premiumCheckout(request, env) {
-  const user = await requireUser(request, env);
-  const body = await request.json().catch(() => ({}));
-  const plan = PLANS[body.plan];
-  if (!plan || !body.plan.startsWith('premium_')) return fail('Unknown plan');
-  return checkout(env, user, body.plan, plan, body.payer_ref);
-}
-
-async function boostCheckout(request, env) {
-  const user = await requireUser(request, env);
-  const body = await request.json().catch(() => ({}));
-  const plan = PLANS[body.plan];
-  if (!plan || !body.plan.startsWith('boost_')) return fail('Unknown plan');
-  return checkout(env, user, body.plan, plan, body.payer_ref);
-}
-
-async function checkout(env, user, product, plan, payerRef) {
-  const ref = (payerRef || '').toString().trim();
-  if (!isValidPayerRef(ref)) return fail('Enter a valid M-Pesa number');
-
-  const provider = await getConfig(env, 'payment_provider', 'instasend');
-  const paymentId = uid('pay_');
-
-  await env.DB.prepare(
-    `INSERT INTO payments (id, user_id, product, amount_kes, provider, payer_ref, status)
-     VALUES (?, ?, ?, ?, ?, ?, 'pending')`
-  ).bind(paymentId, user.id, product, plan.amount, provider, ref).run();
-
-  const result = await startPayment(env, {
-    payment: { id: paymentId },
-    plan,
-    user,
-    payerRef: ref,
-  });
-
-  return json({
-    ok: true,
-    payment_id: paymentId,
-    amount_kes: plan.amount,
-    product,
-    provider,
-    status: result.status || 'pending',
-    message: result.message,
-  });
-}
-
-async function paymentStatus(request, env, url, paymentId) {
-  const user = await requireUser(request, env);
-  const payment = await env.DB.prepare(
-    'SELECT * FROM payments WHERE id = ? AND user_id = ?'
-  ).bind(paymentId, user.id).first();
-
-  if (!payment) return fail('Payment not found', 404);
-
-  const status = await settlePayment(env, payment);
-  return json({
-    id: payment.id,
-    status,
-    product: payment.product,
-    amount_kes: payment.amount_kes,
-  });
-}
-
-async function paymentWebhook(request, env) {
-  const secret = request.headers.get('x-webhook-secret') || '';
-  if (!env.PAYMENT_WEBHOOK_SECRET || secret !== env.PAYMENT_WEBHOOK_SECRET) {
-    return fail('Unauthorized', 401);
-  }
-
-  const body = await request.json().catch(() => ({}));
-  const paymentId = body.reference || body.payment_id;
-  const status = (body.status || '').toLowerCase();
-  const providerRef = body.transaction_id || body.provider_ref || null;
-
-  if (!paymentId) return fail('Missing reference');
-
-  if (['success', 'successful', 'paid', 'completed'].includes(status)) {
-    await fulfilPayment(env, { paymentId, providerRef });
-    return json({ ok: true });
-  }
-
-  if (['failed', 'cancelled', 'canceled'].includes(status)) {
-    await env.DB.prepare("UPDATE payments SET status = 'failed' WHERE id = ?")
-      .bind(paymentId).run();
-    return json({ ok: true });
-  }
-
-  return json({ ok: true, ignored: true });
-}
-
-// ---------------------------------------------------------------------------
-// Config / photos
+// Featured / config / photos
 // ---------------------------------------------------------------------------
 async function featured(request, env) {
   const rows = await env.DB.prepare(
@@ -735,7 +614,6 @@ async function featured(request, env) {
 
   return json({ profiles });
 }
-
 
 async function siteConfig(request, env) {
   return json({
@@ -786,7 +664,6 @@ async function servePhoto(request, env, url, key) {
 // Utilities
 // ---------------------------------------------------------------------------
 function isPremium(user) {
-
   if (!user.is_premium) return false;
   if (!user.premium_until) return true;
   return new Date(user.premium_until).getTime() > Date.now();
