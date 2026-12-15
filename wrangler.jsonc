@@ -30,9 +30,7 @@
     "binding": "AI"
   },
 
-  "triggers": {
-    "crons": ["*/2 * * * *"]
-  },
+
 
   "observability": {
     "enabled": true
