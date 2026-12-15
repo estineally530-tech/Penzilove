@@ -1,5 +1,4 @@
 import { handleApi } from './api.js';
-import { pollPendingPayments } from './payments.js';
 
 export default {
   async fetch(request, env) {
@@ -18,16 +17,6 @@ export default {
       }
     }
 
-    // Everything else is the static SPA in ./public
     return env.ASSETS.fetch(request);
-  },
-
-  // Cron trigger (every 2 minutes) — polls pending Instasend payments.
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil(
-      pollPendingPayments(env)
-        .then((result) => console.log('[payments] poll', JSON.stringify(result)))
-        .catch((err) => console.error('[payments] poll failed', err))
-    );
   },
 };
