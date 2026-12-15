@@ -4,7 +4,6 @@ import {
   createSession, sessionCookie, clearCookie, currentUser, requireUser,
   publicProfile, selfProfile, parseJson, getConfig, sendEmail,
 } from './lib.js';
-import { startPayment, isValidPayerRef, fulfilPayment, settlePayment } from './payments.js';
 import { handleSupport } from './support.js';
 
 const COUNTIES = [
