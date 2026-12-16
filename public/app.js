@@ -3,6 +3,15 @@
 const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
 
+// Fixed EQOPAY payment links — amount is set on EQOPAY's side, not editable.
+const EQOPAY = {
+  premium_day:   'https://eqopay.co.ke/pay.html?l=gu97wjce3d',
+  premium_week:  'https://eqopay.co.ke/pay.html?l=zdgzgxx0zb',
+  premium_month: 'https://eqopay.co.ke/pay.html?l=us7lxndjhd',
+  boost_super:   'https://eqopay.co.ke/pay.html?l=rslb9cfqej',
+  boost_mega:    'https://eqopay.co.ke/pay.html?l=cxcwag4mk2',
+};
+
 const state = {
   user: null,
   config: { social_proof: '', counties: [], app_name: 'Penzi' },
@@ -590,7 +599,8 @@ async function premiumScreen() {
           <div class="price-row"><span class="price">KES 30</span><small>/ day</small></div>
         </div>
         <p style="margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)">Try it for a day.</p>
-        <a class="btn btn-mpesa" href="https://eqopay.co.ke/pay/penzilove" target="_blank" rel="noopener">Pay 30 bob</a>
+        <a class="btn btn-mpesa" href="${EQOPAY.premium_day}" target="_blank" rel="noopener">Pay KES 30</a>
+        <p style="margin:10px 0 0;font-size:.74rem;color:var(--ink-faint);text-align:center">You are paying KES 30 for Premium Daily</p>
       </div>
 
       <div class="card">
@@ -599,7 +609,8 @@ async function premiumScreen() {
           <div class="price-row"><span class="price">KES 150</span><small>/ week</small></div>
         </div>
         <p style="margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)">Most popular.</p>
-        <a class="btn btn-mpesa" href="https://eqopay.co.ke/pay/penzilove" target="_blank" rel="noopener">Pay KES 150</a>
+        <a class="btn btn-mpesa" href="${EQOPAY.premium_week}" target="_blank" rel="noopener">Pay KES 150</a>
+        <p style="margin:10px 0 0;font-size:.74rem;color:var(--ink-faint);text-align:center">You are paying KES 150 for Premium Weekly</p>
       </div>
 
       <div class="card">
@@ -608,7 +619,8 @@ async function premiumScreen() {
           <div class="price-row"><span class="price">KES 500</span><small>/ month</small></div>
         </div>
         <p style="margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)">Best value.</p>
-        <a class="btn btn-mpesa" href="https://eqopay.co.ke/pay/penzilove" target="_blank" rel="noopener">Pay KES 500</a>
+        <a class="btn btn-mpesa" href="${EQOPAY.premium_month}" target="_blank" rel="noopener">Pay KES 500</a>
+        <p style="margin:10px 0 0;font-size:.74rem;color:var(--ink-faint);text-align:center">You are paying KES 500 for Premium Monthly</p>
       </div>
     </div>
 
@@ -635,7 +647,8 @@ async function boostScreen() {
           <div class="price-row"><span class="price">KES 50</span><small>/ 3 hours</small></div>
         </div>
         <p style="margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)">Be seen FIRST in your town for 3 hours.</p>
-        <a class="btn btn-mpesa" href="https://eqopay.co.ke/pay/penzilove" target="_blank" rel="noopener">Boost Now</a>
+        <a class="btn btn-mpesa" href="${EQOPAY.boost_super}" target="_blank" rel="noopener">Boost Now — KES 50</a>
+        <p style="margin:10px 0 0;font-size:.74rem;color:var(--ink-faint);text-align:center">You are paying KES 50 for Super Penzi - 3 hours</p>
       </div>
 
       <div class="card">
@@ -644,7 +657,8 @@ async function boostScreen() {
           <div class="price-row"><span class="price">KES 100</span><small>/ 1 day</small></div>
         </div>
         <p style="margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)">Top of your town for a full 24 hours.</p>
-        <a class="btn btn-mpesa" href="https://eqopay.co.ke/pay/penzilove" target="_blank" rel="noopener">Boost Now</a>
+        <a class="btn btn-mpesa" href="${EQOPAY.boost_mega}" target="_blank" rel="noopener">Boost Now — KES 100</a>
+        <p style="margin:10px 0 0;font-size:.74rem;color:var(--ink-faint);text-align:center">You are paying KES 100 for Mega Boost - 1 day</p>
       </div>
     </div>
 
@@ -756,7 +770,7 @@ async function termsScreen() {
     <p>No harassment, no threats, no abuse. No asking other members for money — that is the number one sign of a scam, and it gets you removed immediately. No nudity sent without consent. No illegal activity of any kind.</p>
 
     <h3>Premium and boosts</h3>
-    <p>Premium is KES 30 for a day, KES 150 for a week, or KES 500 for a month. Boosts are KES 50 for three hours or KES 100 for a day. Payments are processed by EQOPAY.</p>
+    <p>Premium is KES 30 for a day, KES 150 for a week, or KES 500 for a month. Boosts are KES 50 for three hours or KES 100 for one day. You pay through EQOPAY.</p>
     <p>Nothing renews on its own. You buy a period, it runs out, and that is it. Because you get access straight away, we do not refund a period you have already started.</p>
 
     <h3>Meeting people</h3>
@@ -827,7 +841,6 @@ function afterRender(path, params) {
   if (path === '/discover') wireDiscover();
   if (path === '/chat/' + (params[0] || '')) wireChat(params[0]);
   if (path === '/verify') wireVerification();
-  if (path === '/premium' || path === '/boost') wirePayments();
   if (path === '/profile') wireProfile();
 
   const msgs = document.getElementById('messages');
@@ -870,7 +883,7 @@ function wireLanding() {
               const name = card.dataset.name;
               const she = card.dataset.gender === 'female' ? 'She' : 'He';
               if (joinText) {
-                joinText.innerHTML = `Join for <strong>FREE</strong> to see <strong>${esc(name)}</strong> clearly. ${she} is in your county. It takes 30 seconds.`;
+                joinText.innerHTML = `Join for <strong>FREE</strong> to see <strong>${esc(name)}</strong> clearly. ${she} is in your county. Free until 20th Dec. It takes 30 seconds.`;
               }
               if (modal) modal.classList.add('open');
             });
@@ -893,6 +906,9 @@ function wireLanding() {
 }
 
 function wireSignup() {
+  const form = document.getElementById('signup-form');
+  const chips = document.getElementById('interest-chips');
+
   const startBtn = document.getElementById('selfie-start');
   const captureBtn = document.getElementById('selfie-capture');
   const video = document.getElementById('selfie-video');
@@ -929,9 +945,6 @@ function wireSignup() {
       toast('Selfie captured ✓');
     }, 'image/jpeg', 0.9);
   });
-
-  const form = document.getElementById('signup-form');
-  const chips = document.getElementById('interest-chips');
 
   chips.addEventListener('click', (e) => {
     const chip = e.target.closest('[data-interest]');
@@ -1063,10 +1076,6 @@ function wireVerification() {
       btn.textContent = 'Submit for review';
     }
   });
-}
-
-function wirePayments() {
-  // Payments now go through EQOPAY links — nothing to wire.
 }
 
 function wireProfile() {
