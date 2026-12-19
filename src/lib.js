@@ -164,6 +164,37 @@ export async function getConfig(env, key, fallback = '') {
 }
 
 export async function sendEmail(env, { to, subject, text, link }) {
-  console.log(`[email] to=${to} subject="${subject}"\n${text}${link ? `\n${link}` : ''}`);
-  return { delivered: false, devLink: link };
+  if (!env.RESEND_API_KEY) {
+    console.log(`[email] to=${to} subject="${subject}"\n${text}${link ? `\n${link}` : ''}`);
+    return { delivered: false, devLink: link };
+  }
+
+  const html = `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:24px">
+    <h2 style="color:#e11d48;margin:0 0 12px">PenziLove</h2>
+    <p style="color:#3d3d46;line-height:1.6">${text}</p>
+    ${link ? `<p style="margin:24px 0"><a href="${link}" style="background:#e11d48;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:700">Verify my email</a></p>` : ''}
+    <p style="color:#9a9aa5;font-size:12px">If the button does not work, paste this link:<br>${link || ''}</p>
+  </div>`;
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${env.RESEND_API_KEY}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: 'PenziLove <hello@penzilove.co.ke>',
+      to: [to],
+      subject,
+      text: `${text}\n\n${link || ''}`,
+      html,
+    }),
+  });
+
+  if (!res.ok) {
+    console.error('[email] failed', res.status, await res.text());
+    return { delivered: false };
+  }
+
+  return { delivered: true };
 }
