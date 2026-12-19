@@ -3,6 +3,7 @@ import {
   createSession, sessionCookie, clearCookie, currentUser, requireUser,
   publicProfile, selfProfile, parseJson, getConfig, sendEmail,
 } from './lib.js';
+import { handleSupport } from './support.js';
 
 const COUNTIES = [
   'Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Thika', 'Machakos',
@@ -53,6 +54,7 @@ export async function handleApi(request, env, url) {
 
     route('POST', /^\/api\/verification$/, submitVerification),
     route('GET',  /^\/api\/verification$/, verificationStatus),
+    route('POST', /^\/api\/support$/, handleSupport),
 
     route('GET',  /^\/api\/featured$/, featured),
     route('GET',  /^\/api\/config$/, siteConfig),
