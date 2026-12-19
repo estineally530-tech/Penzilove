@@ -30,17 +30,13 @@
     "binding": "AI"
   },
 
-
-
   "observability": {
     "enabled": true
-{
-  // ...
+  },
+
   "vars": {
     "APP_NAME": "Penzi",
-    "APP_URL": "https://penzilove.estineally530.workers.dev",
-    "RESEND_API_KEY": "re_AYX9Qe3S_482Y4xF5gbDVfsz4fTVciRv8",
+    "APP_URL": "https://penzilove.co.ke",
     "SUPPORT_EMAIL": "hello@penzilove.co.ke"
-  },
-  // ...
+  }
 }
