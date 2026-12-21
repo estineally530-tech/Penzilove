@@ -675,3 +675,13 @@ h1, h2, h3 { font-family: var(--font); font-weight: 800; letter-spacing: -.035em
   font-weight: 800; color: var(--ink-faint); margin-bottom: 3px;
 }
 .chat-bubble p { margin: 0; font-size: .9rem; line-height: 1.4; color: var(--ink); }
+/* Typography — modern classic */
+h1, h2, h3,
+.brand, .logo-text, .profile-name, .headline-gold,
+.section-head h2, .hero-copy h1, .hero h1, .hero-wide h1 {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif !important;
+  letter-spacing: -.03em;
+}
+body, .btn, input, select, textarea, button, .nav-link, .signin {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
