@@ -1,150 +1,42 @@
-(function () {
-  if (document.getElementById('pz-btn')) return;
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "penzilove",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
 
-  const WA = '254136218832';
-  const API = '/api/support';
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
 
-  const style = document.createElement('style');
-  style.textContent = `
-    #pz-btn{position:fixed;right:20px;bottom:92px;z-index:99999;display:flex;align-items:center;gap:10px;
-      padding:10px 20px 10px 10px;border-radius:999px;cursor:pointer;
-      border:1px solid rgba(23,18,26,.1);background:#fff;
-      box-shadow:0 16px 38px -16px rgba(76,29,149,.55);
-      font-family:Inter,system-ui,sans-serif;font-size:.9rem;font-weight:700;color:#2e1065}
-    #pz-btn:hover{transform:translateY(-2px)}
-    #pz-btn .ico{width:34px;height:34px;border-radius:50%;flex:0 0 auto;
-      background:linear-gradient(135deg,#ec4899,#a855f7);color:#fff;
-      display:grid;place-items:center}
-    #pz-btn .ico svg{width:17px;height:17px}
-    #pz-panel{position:fixed;right:16px;bottom:92px;z-index:99999;
-      width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 150px));
-      display:none;flex-direction:column;overflow:hidden;background:#fdf4ff;border-radius:22px;
-      box-shadow:0 34px 80px -24px rgba(76,29,149,.6);font-family:Inter,system-ui,sans-serif}
-    #pz-panel.open{display:flex}
-    #pz-head{display:flex;align-items:center;gap:10px;padding:14px 16px;color:#fff;
-      background:linear-gradient(135deg,#ec4899,#a855f7)}
-    #pz-head .n{font-weight:700;font-size:.95rem}
-    #pz-head .s{font-size:.7rem;opacity:.92;display:flex;align-items:center;gap:5px;margin-top:2px}
-    #pz-head .d{width:7px;height:7px;border-radius:50%;background:#4ade80}
-    #pz-close{margin-left:auto;background:none;border:0;color:#fff;font-size:1.1rem;cursor:pointer}
-    #pz-body{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:9px}
-    .pz-b{max-width:84%;padding:10px 14px;border-radius:16px;font-size:.88rem;line-height:1.45}
-    .pz-bot{align-self:flex-start;background:#fff;color:#2e1065;border-bottom-left-radius:5px}
-    .pz-me{align-self:flex-end;color:#fff;border-bottom-right-radius:5px;
-      background:linear-gradient(135deg,#ec4899,#a855f7)}
-    #pz-wa{margin:0 12px 12px;padding:13px;border-radius:14px;text-align:center;color:#fff;
-      text-decoration:none;font-weight:700;font-size:.88rem;display:none;
-      background:linear-gradient(135deg,#25d366,#128c7e)}
-    #pz-wa.show{display:block}
-    #pz-quick{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 10px}
-    #pz-quick:empty{display:none}
-    .pz-chip{padding:9px 14px;border-radius:999px;border:1px solid #e9d5ff;background:#fff;
-      color:#6b21a8;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
-    .pz-chip:hover{background:#f3e8ff}
-    #pz-form{display:flex;gap:8px;padding:10px 12px 14px}
-    #pz-in{flex:1;padding:12px 16px;border:1.5px solid #e9d5ff;border-radius:999px;
-      font:inherit;font-size:.9rem;outline:none;background:#fff;color:#2e1065}
-    #pz-send{width:44px;height:44px;border-radius:50%;border:0;color:#fff;cursor:pointer;
-      background:linear-gradient(135deg,#ec4899,#a855f7)}
-  `;
-  document.head.appendChild(style);
-
-  const btn = document.createElement('button');
-  btn.id = 'pz-btn';
-  btn.type = 'button';
-  btn.innerHTML = '<span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg></span><span>Need help?</span>';
-
-  const panel = document.createElement('div');
-  panel.id = 'pz-panel';
-  panel.innerHTML = `
-    <div id="pz-head">
-      <div>
-        <div class="n">Penzi 💜</div>
-        <div class="s"><span class="d"></span> Online</div>
-      </div>
-      <button id="pz-close" type="button">✕</button>
-    </div>
-    <div id="pz-body"></div>
-    <a id="pz-wa" href="https://wa.me/${WA}" target="_blank" rel="noopener">Continue on WhatsApp</a>
-    <div id="pz-quick"></div>
-    <form id="pz-form">
-      <input id="pz-in" placeholder="Type a message…" autocomplete="off" />
-      <button id="pz-send" type="submit">➤</button>
-    </form>`;
-
-  document.body.appendChild(btn);
-  document.body.appendChild(panel);
-
-  const body = panel.querySelector('#pz-body');
-  const form = panel.querySelector('#pz-form');
-  const input = panel.querySelector('#pz-in');
-  const waLink = panel.querySelector('#pz-wa');
-  const quick = panel.querySelector('#pz-quick');
-
-  const history = [];
-  let started = false;
-
-  function bubble(text, who) {
-    const el = document.createElement('div');
-    el.className = 'pz-b ' + who;
-    el.textContent = text;
-    body.appendChild(el);
-    body.scrollTop = body.scrollHeight;
-  }
-
-  function chips(list) {
-    quick.innerHTML = '';
-    list.forEach((label) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'pz-chip';
-      b.textContent = label;
-      b.onclick = () => { quick.innerHTML = ''; send(label); };
-      quick.appendChild(b);
-    });
-  }
-
-  async function send(text) {
-    bubble(text, 'pz-me');
-    history.push({ role: 'user', content: text });
-    try {
-      const res = await fetch(API, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ messages: history }),
-      });
-      const data = await res.json();
-      bubble(data.reply, 'pz-bot');
-      history.push({ role: 'assistant', content: data.reply });
-      if (!data.escalate) chips(['Talk to a human']);
-      if (data.escalate) {
-        const summary = history.filter((m) => m.role === 'user').map((m) => m.content).join(' | ');
-        waLink.href = `https://wa.me/${WA}?text=${encodeURIComponent('Hi Penzi, I need help. ' + summary)}`;
-        waLink.classList.add('show');
-      }
-    } catch {
-      bubble('Sorry, I could not reach the server. Try WhatsApp below.', 'pz-bot');
-      waLink.classList.add('show');
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "penzi-db",
+      "database_id": "463a24d3-25ab-49db-a9df-4d21120ec2fa"
     }
-  }
+  ],
 
-  btn.onclick = () => {
-    panel.classList.toggle('open');
-    if (panel.classList.contains('open') && !started) {
-      started = true;
-      bubble('Hi love 💜 I am Penzi. What do you need help with today?', 'pz-bot');
-      chips(['Premium upgrade issue', 'Help me find my Penzi', 'Talk to a human']);
-      input.focus();
+  "r2_buckets": [
+    {
+      "binding": "PHOTOS",
+      "bucket_name": "penzilove-photos"
     }
-  };
+  ],
 
-  panel.querySelector('#pz-close').onclick = () => panel.classList.remove('open');
+  "ai": {
+    "binding": "AI"
+  },
 
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    const text = input.value.trim();
-    if (!text) return;
-    input.value = '';
-    send(text);
-  };
-})();
+  "observability": {
+    "enabled": true
+  },
+
+  "vars": {
+    "APP_NAME": "Penzi",
+    "APP_URL": "https://penzilove.co.ke",
+    "SUPPORT_EMAIL": "hello@penzilove.co.ke"
+  }
+}
