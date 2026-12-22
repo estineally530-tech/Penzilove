@@ -19,12 +19,17 @@
     }
   ],
 
-  "r2_buckets": [
+    "r2_buckets": [
     {
       "binding": "PHOTOS",
       "bucket_name": "penzilove-photos"
+    },
+    {
+      "binding": "AUDIO",
+      "bucket_name": "penzi-fm-audio"
     }
   ],
+
 
   "ai": {
     "binding": "AI"
