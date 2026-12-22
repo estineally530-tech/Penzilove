@@ -4,6 +4,7 @@ import {
   publicProfile, selfProfile, parseJson, getConfig, sendEmail,
 } from './lib.js';
 import { handleSupport } from './support.js';
+import { handleFm } from './fm.js';
 
 const COUNTIES = [
   'Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Thika', 'Machakos',
