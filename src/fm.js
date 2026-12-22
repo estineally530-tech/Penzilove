@@ -1,0 +1,175 @@
+const json = (d, s = 200, h = {}) =>
+  new Response(JSON.stringify(d), {
+    status: s,
+    headers: { 'content-type': 'application/json; charset=utf-8', ...h },
+  });
+
+const fail = (m, s = 400) => json({ error: m }, s);
+const uid = () => crypto.randomUUID();
+
+async function sha(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function requireAdmin(request, env) {
+  const auth = request.headers.get('authorization') || '';
+  if (!auth.startsWith('Bearer ')) {
+    throw Object.assign(new Error('Admin sign-in required.'), { status: 401 });
+  }
+  const id = await sha(auth.slice(7).trim());
+  const row = await env.DB.prepare(
+    "SELECT * FROM fm_sessions WHERE id = ? AND expires_at > datetime('now')"
+  ).bind(id).first();
+  if (!row) throw Object.assign(new Error('Session expired. Sign in again.'), { status: 401 });
+}
+
+function shape(r) {
+  return {
+    id: r.id,
+    weekNumber: r.week_number,
+    weekTitle: r.week_title || undefined,
+    day: r.day,
+    episodeNumber: r.episode_number,
+    title: r.title,
+    teaser: r.teaser || undefined,
+    durationSeconds: r.duration_seconds,
+    durationLabel: r.duration_label || '',
+    audioUrl: `/audio/${r.audio_key}`,
+    isFree: !!r.is_free,
+    isToday: !!r.is_today,
+    locked: !!r.locked,
+    priceKes: r.price_kes,
+    createdAt: r.created_at,
+  };
+}
+
+export async function handleFm(request, env, url) {
+  const path = url.pathname;
+  const method = request.method;
+
+  // Episode list — public
+  if (path === '/api/episodes' && method === 'GET') {
+    const rows = await env.DB.prepare(
+      'SELECT * FROM episodes ORDER BY week_number DESC, episode_number ASC'
+    ).all();
+    return json({ episodes: rows.results.map(shape) });
+  }
+
+  // Admin login
+  if (path === '/api/admin/login' && method === 'POST') {
+    const body = await request.json().catch(() => ({}));
+    const pass = (body.password || '').toString();
+    if (!env.ADMIN_PASSCODE || pass !== env.ADMIN_PASSCODE) {
+      return fail('Wrong password.', 401);
+    }
+    const token = uid() + uid();
+    const id = await sha(token);
+    const expires = new Date(Date.now() + 8 * 3600 * 1000).toISOString();
+    await env.DB.prepare('INSERT INTO fm_sessions (id, expires_at) VALUES (?, ?)')
+      .bind(id, expires).run();
+    return json({ token });
+  }
+
+  // Create episode (multipart: audio file + fields)
+  if (path === '/api/episodes' && method === 'POST') {
+    await requireAdmin(request, env);
+    const form = await request.formData();
+    const file = form.get('audio');
+    if (!file || typeof file !== 'object' || file.size === 0) return fail('Audio file required');
+    if (file.size > 50 * 1024 * 1024) return fail('Audio must be under 50 MB');
+
+    const ext = (file.name || 'audio.mp3').split('.').pop().toLowerCase();
+    const key = `${uid()}.${ext}`;
+    await env.AUDIO.put(key, await file.arrayBuffer(), {
+      httpMetadata: { contentType: file.type || 'audio/mpeg' },
+    });
+
+    const id = uid();
+    await env.DB.prepare(
+      `INSERT INTO episodes (id, week_number, week_title, day, episode_number, title, teaser,
+         duration_seconds, duration_label, audio_key, is_free, is_today, locked, price_kes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      id,
+      Number(form.get('weekNumber') || 1),
+      (form.get('weekTitle') || '').toString() || null,
+      (form.get('day') || 'Mon').toString(),
+      Number(form.get('episodeNumber') || 1),
+      (form.get('title') || 'Untitled').toString(),
+      (form.get('teaser') || '').toString() || null,
+      Number(form.get('durationSeconds') || 0),
+      (form.get('durationLabel') || '').toString() || null,
+      key,
+      form.get('isFree') === 'true' ? 1 : 0,
+      form.get('isToday') === 'true' ? 1 : 0,
+      form.get('locked') === 'true' ? 1 : 0,
+      Number(form.get('priceKes') || 50)
+    ).run();
+
+    return json({ ok: true, id }, 201);
+  }
+
+  // Update / delete
+  const epMatch = path.match(/^\/api\/episodes\/([^/]+)$/);
+  if (epMatch && method === 'PATCH') {
+    await requireAdmin(request, env);
+    const body = await request.json().catch(() => ({}));
+    const map = {
+      title: 'title', teaser: 'teaser', day: 'day', weekTitle: 'week_title',
+      weekNumber: 'week_number', episodeNumber: 'episode_number',
+      durationSeconds: 'duration_seconds', durationLabel: 'duration_label',
+      priceKes: 'price_kes',
+    };
+    const fields = [];
+    const values = [];
+    for (const [k, col] of Object.entries(map)) {
+      if (body[k] !== undefined) { fields.push(`${col} = ?`); values.push(body[k]); }
+    }
+    for (const k of ['isFree', 'isToday', 'locked']) {
+      if (body[k] !== undefined) {
+        const col = k === 'isFree' ? 'is_free' : k === 'isToday' ? 'is_today' : 'locked';
+        fields.push(`${col} = ?`);
+        values.push(body[k] ? 1 : 0);
+      }
+    }
+    if (!fields.length) return fail('Nothing to update');
+    values.push(epMatch[1]);
+    await env.DB.prepare(`UPDATE episodes SET ${fields.join(', ')} WHERE id = ?`)
+      .bind(...values).run();
+    return json({ ok: true });
+  }
+
+  if (epMatch && method === 'DELETE') {
+    await requireAdmin(request, env);
+    const row = await env.DB.prepare('SELECT audio_key FROM episodes WHERE id = ?')
+      .bind(epMatch[1]).first();
+    if (row?.audio_key) await env.AUDIO.delete(row.audio_key);
+    await env.DB.prepare('DELETE FROM episodes WHERE id = ?').bind(epMatch[1]).run();
+    return json({ ok: true });
+  }
+
+  // Audio streaming with Range support (so the player can seek)
+  const audioMatch = path.match(/^\/audio\/(.+)$/);
+  if (audioMatch) {
+    const key = decodeURIComponent(audioMatch[1]);
+    const range = request.headers.get('range');
+    const obj = await env.AUDIO.get(key, range ? { range: request.headers } : undefined);
+    if (!obj) return fail('Not found', 404);
+
+    const headers = new Headers();
+    obj.writeHttpMetadata(headers);
+    headers.set('accept-ranges', 'bytes');
+    headers.set('cache-control', 'public, max-age=3600');
+
+    if (obj.range) {
+      const off = obj.range.offset || 0;
+      const len = obj.range.length || 0;
+      headers.set('content-range', `bytes ${off}-${off + len - 1}/${obj.size}`);
+      return new Response(obj.body, { status: 206, headers });
+    }
+    return new Response(obj.body, { headers });
+  }
+
+  return null;
+}
