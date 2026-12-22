@@ -112,15 +112,12 @@ export async function handleFm(request, env, url) {
 
   // Update / delete
   const epMatch = path.match(/^\/api\/episodes\/([^/]+)$/);
-  if (epMatch && method === 'PATCH') {
+   if (epMatch && method === 'DELETE') {
     await requireAdmin(request, env);
-    const body = await request.json().catch(() => ({}));
-    const map = {
-      title: 'title', teaser: 'teaser', day: 'day', weekTitle: 'week_title',
-      weekNumber: 'week_number', episodeNumber: 'episode_number',
-      durationSeconds: 'duration_seconds', durationLabel: 'duration_label',
-      priceKes: 'price_kes',
-    };
+    await env.DB.prepare('DELETE FROM episodes WHERE id = ?').bind(epMatch[1]).run();
+    return json({ ok: true });
+  }
+
     const fields = [];
     const values = [];
     for (const [k, col] of Object.entries(map)) {
