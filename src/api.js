@@ -24,6 +24,9 @@ const DEMO_TOWNS = {
 
 export async function handleApi(request, env, url) {
   const path = url.pathname.replace(/\/+$/, '') || '/api';
+    const fm = await handleFm(request, env, url);
+  if (fm) return fm;
+
   const method = request.method;
   const route = (m, pattern, handler) => ({ m, pattern, handler });
 
