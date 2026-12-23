@@ -199,6 +199,33 @@ export async function handleFm(request, env, url) {
     }
     return new Response(obj.body, { headers });
   }
+  if (path === '/api/admin/orphans' && method === 'GET') {
+    await requireAdmin(request, env);
+    const rows = await env.DB.prepare('SELECT audio_key FROM episodes').all();
+    const used = new Set(rows.results.map((r) => r.audio_key));
+    const orphans = [];
+    let cursor;
+    do {
+      const list = await env.AUDIO.list({ cursor, limit: 1000 });
+      for (const obj of list.objects) {
+        if (!used.has(obj.key)) orphans.push({ key: obj.key, size: obj.size });
+      }
+      cursor = list.truncated ? list.cursor : undefined;
+    } while (cursor);
+    return json({ orphans, count: orphans.length });
+  }
+
+  if (path === '/api/admin/orphans' && method === 'DELETE') {
+    await requireAdmin(request, env);
+    const body = await request.json().catch(() => ({}));
+    const keys = Array.isArray(body.keys) ? body.keys.slice(0, 100) : [];
+    for (const k of keys) await env.AUDIO.delete(k);
+    return json({ ok: true, deleted: keys.length });
+  }
+
+  if (path === '/api/fm-orphans' && method === 'GET') {
+    return new Response(ORPHAN_PAGE, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  }
 
   return null;
 }
