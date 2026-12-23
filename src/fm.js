@@ -6,6 +6,38 @@ const json = (d, s = 200, h = {}) =>
 
 const fail = (m, s = 400) => json({ error: m }, s);
 const uid = () => crypto.randomUUID();
+const ORPHAN_PAGE = `<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penzi FM — Orphaned audio</title>
+<style>body{font-family:system-ui;background:#fdf4ff;color:#2e1065;padding:24px}
+input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #e9d5ff}
+button{background:#e11d48;color:#fff;border:0;font-weight:700;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #f0e4e7;border-radius:12px;padding:12px;margin-bottom:8px}
+.row code{flex:1;font-size:.8rem;word-break:break-all}
+.row small{color:#9a9aa5}</style></head><body>
+<h1>Orphaned audio</h1>
+<div id="login"><input id="pass" type="password" placeholder="Admin password">
+<button onclick="signIn()">Sign in</button></div>
+<div id="msg"></div><div id="list"></div>
+<script>
+var token=null;
+function signIn(){fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},
+body:JSON.stringify({password:document.getElementById('pass').value})})
+.then(r=>r.json()).then(d=>{if(d.token){token=d.token;
+document.getElementById('login').style.display='none';load();}
+else{document.getElementById('msg').textContent=d.error||'Wrong password';}});}
+function load(){document.getElementById('msg').textContent='Loading…';
+fetch('/api/admin/orphans',{headers:{authorization:'Bearer '+token}}).then(r=>r.json()).then(d=>{
+var l=document.getElementById('list');l.innerHTML='';
+document.getElementById('msg').textContent=d.count===0?'No orphaned files.':d.count+' orphaned file(s).';
+(d.orphans||[]).forEach(o=>{var row=document.createElement('div');row.className='row';
+row.innerHTML='<code>'+o.key+'</code><small>'+Math.round(o.size/1024)+' KB</small>';
+var b=document.createElement('button');b.textContent='Delete';
+b.onclick=()=>remove(o.key);row.appendChild(b);l.appendChild(row);});});}
+function remove(k){if(!confirm('Delete '+k+'?'))return;
+fetch('/api/admin/orphans',{method:'DELETE',headers:{'content-type':'application/json',
+authorization:'Bearer '+token},body:JSON.stringify({keys:[k]})}).then(()=>load());}
+</script></body></html>`;
 
 async function sha(s) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
