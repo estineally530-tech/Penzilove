@@ -6,6 +6,7 @@ const json = (d, s = 200, h = {}) =>
 
 const fail = (m, s = 400) => json({ error: m }, s);
 const uid = () => crypto.randomUUID();
+
 const ORPHAN_PAGE = `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Penzi FM — Orphaned audio</title>
@@ -80,7 +81,6 @@ export async function handleFm(request, env, url) {
   const path = url.pathname;
   const method = request.method;
 
-  // Episode list — public
   if (path === '/api/episodes' && method === 'GET') {
     const rows = await env.DB.prepare(
       'SELECT * FROM episodes ORDER BY week_number DESC, episode_number ASC'
@@ -88,7 +88,6 @@ export async function handleFm(request, env, url) {
     return json({ episodes: rows.results.map(shape) });
   }
 
-  // Admin login
   if (path === '/api/admin/login' && method === 'POST') {
     const body = await request.json().catch(() => ({}));
     const pass = (body.password || '').toString();
@@ -103,7 +102,6 @@ export async function handleFm(request, env, url) {
     return json({ token });
   }
 
-  // Create episode (multipart: audio file + fields)
   if (path === '/api/episodes' && method === 'POST') {
     await requireAdmin(request, env);
     const form = await request.formData();
@@ -142,14 +140,17 @@ export async function handleFm(request, env, url) {
     return json({ ok: true, id }, 201);
   }
 
-  // Update / delete
   const epMatch = path.match(/^\/api\/episodes\/([^/]+)$/);
-   if (epMatch && method === 'DELETE') {
-    await requireAdmin(request, env);
-    await env.DB.prepare('DELETE FROM episodes WHERE id = ?').bind(epMatch[1]).run();
-    return json({ ok: true });
-  }
 
+  if (epMatch && method === 'PATCH') {
+    await requireAdmin(request, env);
+    const body = await request.json().catch(() => ({}));
+    const map = {
+      title: 'title', teaser: 'teaser', day: 'day', weekTitle: 'week_title',
+      weekNumber: 'week_number', episodeNumber: 'episode_number',
+      durationSeconds: 'duration_seconds', durationLabel: 'duration_label',
+      priceKes: 'price_kes',
+    };
     const fields = [];
     const values = [];
     for (const [k, col] of Object.entries(map)) {
@@ -171,34 +172,10 @@ export async function handleFm(request, env, url) {
 
   if (epMatch && method === 'DELETE') {
     await requireAdmin(request, env);
-    const row = await env.DB.prepare('SELECT audio_key FROM episodes WHERE id = ?')
-      .bind(epMatch[1]).first();
-    if (row?.audio_key) await env.AUDIO.delete(row.audio_key);
     await env.DB.prepare('DELETE FROM episodes WHERE id = ?').bind(epMatch[1]).run();
     return json({ ok: true });
   }
 
-  // Audio streaming with Range support (so the player can seek)
-  const audioMatch = path.match(/^\/audio\/(.+)$/);
-  if (audioMatch) {
-    const key = decodeURIComponent(audioMatch[1]);
-    const range = request.headers.get('range');
-    const obj = await env.AUDIO.get(key, range ? { range: request.headers } : undefined);
-    if (!obj) return fail('Not found', 404);
-
-    const headers = new Headers();
-    obj.writeHttpMetadata(headers);
-    headers.set('accept-ranges', 'bytes');
-    headers.set('cache-control', 'public, max-age=3600');
-
-    if (obj.range) {
-      const off = obj.range.offset || 0;
-      const len = obj.range.length || 0;
-      headers.set('content-range', `bytes ${off}-${off + len - 1}/${obj.size}`);
-      return new Response(obj.body, { status: 206, headers });
-    }
-    return new Response(obj.body, { headers });
-  }
   if (path === '/api/admin/orphans' && method === 'GET') {
     await requireAdmin(request, env);
     const rows = await env.DB.prepare('SELECT audio_key FROM episodes').all();
@@ -224,7 +201,30 @@ export async function handleFm(request, env, url) {
   }
 
   if (path === '/api/fm-orphans' && method === 'GET') {
-    return new Response(ORPHAN_PAGE, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    return new Response(ORPHAN_PAGE, {
+      headers: { 'content-type': 'text/html; charset=utf-8' },
+    });
+  }
+
+  const audioMatch = path.match(/^\/audio\/(.+)$/);
+  if (audioMatch) {
+    const key = decodeURIComponent(audioMatch[1]);
+    const range = request.headers.get('range');
+    const obj = await env.AUDIO.get(key, range ? { range: request.headers } : undefined);
+    if (!obj) return fail('Not found', 404);
+
+    const headers = new Headers();
+    obj.writeHttpMetadata(headers);
+    headers.set('accept-ranges', 'bytes');
+    headers.set('cache-control', 'public, max-age=3600');
+
+    if (obj.range) {
+      const off = obj.range.offset || 0;
+      const len = obj.range.length || 0;
+      headers.set('content-range', `bytes ${off}-${off + len - 1}/${obj.size}`);
+      return new Response(obj.body, { status: 206, headers });
+    }
+    return new Response(obj.body, { headers });
   }
 
   return null;
