@@ -68,7 +68,8 @@ function shape(r) {
     teaser: r.teaser || undefined,
     durationSeconds: r.duration_seconds,
     durationLabel: r.duration_label || '',
-        audioUrl: /^https?:\/\//.test(r.audio_key) ? r.audio_key : `/audio/${r.audio_key}`,
+           audioUrl: /^https?:\/\//.test(r.audio_key) ? r.audio_key : `/api/audio/${r.audio_key}`,
+
 
     isFree: !!r.is_free,
     isToday: !!r.is_today,
@@ -235,7 +236,8 @@ export async function handleFm(request, env, url) {
     });
   }
 
-  const audioMatch = path.match(/^\/audio\/(.+)$/);
+   const audioMatch = path.match(/^\/api\/audio\/(.+)$/);
+
   if (audioMatch) {
     const key = decodeURIComponent(audioMatch[1]);
     const range = request.headers.get('range');
@@ -274,5 +276,18 @@ export async function handleFm(request, env, url) {
   if (path === '/api/admin/logout' && method === 'POST') {
     return json({ ok: true });
   }
-return null;
+  if (path === '/api/admin/status' && method === 'GET') {
+    return json({ configured: true, usesEnvPasscode: true });
+  }
+
+  if (path === '/api/admin/setup' && method === 'POST') {
+    return fail('Admin passcode is managed via server environment.', 403);
+  }
+
+  if (path === '/api/admin/logout' && method === 'POST') {
+    return json({ ok: true });
+  }
+
+
+  return null;
 }
