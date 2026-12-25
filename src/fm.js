@@ -68,7 +68,8 @@ function shape(r) {
     teaser: r.teaser || undefined,
     durationSeconds: r.duration_seconds,
     durationLabel: r.duration_label || '',
-    audioUrl: `/audio/${r.audio_key}`,
+        audioUrl: /^https?:\/\//.test(r.audio_key) ? r.audio_key : `/audio/${r.audio_key}`,
+
     isFree: !!r.is_free,
     isToday: !!r.is_today,
     locked: !!r.locked,
