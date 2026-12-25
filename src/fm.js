@@ -227,5 +227,12 @@ export async function handleFm(request, env, url) {
     return new Response(obj.body, { headers });
   }
 
-  return null;
+   if (path === '/api/admin/status' && method === 'GET') {
+    return json({ configured: true, usesEnvPasscode: true });
+  }
+
+  if (path === '/api/admin/setup' && method === 'POST') {
+    return fail('Admin passcode is managed via server environment.', 403);
+  }
+ return null;
 }
