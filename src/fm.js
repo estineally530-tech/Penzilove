@@ -103,7 +103,35 @@ export async function handleFm(request, env, url) {
   }
 
   if (path === '/api/episodes' && method === 'POST') {
-    await requireAdmin(request, env);
+    await requireAdmin(request, env);    const ct = request.headers.get('content-type') || '';
+    if (ct.includes('application/json')) {
+      const b = await request.json().catch(() => ({}));
+      const url = (b.audioUrl || '').toString().trim();
+      if (!/^https?:\/\//.test(url)) return fail('Enter a valid http(s) audio URL');
+      const id = uid();
+      await env.DB.prepare(
+        `INSERT INTO episodes (id, week_number, week_title, day, episode_number, title, teaser,
+           duration_seconds, duration_label, audio_key, is_free, is_today, locked, price_kes)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(
+        id,
+        Number(b.weekNumber || 1),
+        (b.weekTitle || '').toString() || null,
+        (b.day || 'Mon').toString(),
+        Number(b.episodeNumber || 1),
+        (b.title || 'Untitled').toString(),
+        (b.teaser || '').toString() || null,
+        Number(b.durationSeconds || 0),
+        (b.durationLabel || '').toString() || null,
+        url,
+        b.isFree ? 1 : 0,
+        b.isToday ? 1 : 0,
+        b.locked ? 1 : 0,
+        Number(b.priceKes || 50)
+      ).run();
+      return json({ ok: true, id }, 201);
+    }
+
     const form = await request.formData();
     const file = form.get('audio');
     if (!file || typeof file !== 'object' || file.size === 0) return fail('Audio file required');
